@@ -72,13 +72,14 @@ export default {
       let httpReq = new XMLHttpRequest();
       httpReq.onreadystatechange = function() {
         if( httpReq.readyState === 4 ){
-          console.log("endpoint:"+endpoint+" status:"+httpReq.status)
+         // console.log("endpoint:"+endpoint+" status:"+httpReq.status)
           callbackFunc(httpReq)
         }
       }.bind(this)
 
       httpReq.open(method, endpoint, true);
-      httpReq.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
+      httpReq.setRequestHeader("Content-Type", "application/json");
+      //httpReq.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
       httpReq.send()
     },
 
@@ -92,99 +93,44 @@ export default {
 		}
 	},
 
-
+/*
 
   checkUpdateReady(){
     this.updateReady( )
-  },
+  },*/
 
 	beforeMount:  function()  {
-
-		this.design_data = jDesignData
-		this.products = jProducts
-
+    this.products = new Map()
+    this.design_data = jDesignData
+		//this.products = jProducts
+    this.$store.state.design_products = 	this.design_data
 
 		this.processDesignData();
-		this.processProducts();
-    this.updateReady( )
-		/*var xhttp1 = new XMLHttpRequest();
-		
-		xhttp1.onreadystatechange = function() {
-		
-			if (xhttp1.readyState == 4 && xhttp1.status == 200) {
-					this.design_data = xhttp1.responseText
-					
-					if(typeof this.design_data.regonumbers == 'undefined') 
-						this.design_data = jDesignData
-	
-					this.processDesignData();	
-					this.updateReady( true);
-	
-			}
-		}.bind(this)
-		
-
-		
-		xhttp1.open("GET", "/design/data.json", true);
-		//xhttp1.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
-		xhttp1.send();	
-*/
+		//this.processProducts();
+    //this.updateReady( )
 
 
-		console.log("req design products")
-		/*
-		let httpReq = new XMLHttpRequest();
-    httpReq.onreadystatechange = function() {
-				console.log("readyState:"+httpReq.readyState+" status:"+httpReq.status)
-			if (httpReq.readyState === 4 && httpReq.status === 200) {
-			
-				console.log("1. responseText:",httpReq.responseText)
-				//console.log("1. response:",xhttp2.response)
-				//console.log("1. responseType:",xhttp2.responseType)
-				this.products =  JSON.parse(httpReq.responseText)
-				console.log("2. products:",this.products )
-				this.processProducts();		
-
-
-			}
-      this.updateReady( )
-		}.bind(this)
-		
-		var endpoint = "https://www.boatnames.com.au/wp-json/custom-api/v1/products";
-    httpReq.open("GET", endpoint, true);
-    httpReq.send();
-*/
-   // xhttp2.open("POST", "/designproductdata/", true);
-   // xhttp2.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
-    var endpoint = "https://www.boatnames.com.au/wp-json/custom-api/v1/products";
-    this.sendMessage("GET",endpoint,
+    var endpoint = "/wp-json/boatnames/v1/products";
+    this.sendMessage("GET", endpoint,
         function (httpReq){
           if (httpReq.readyState === 4 && httpReq.status === 200) {
-          console.log("1. responseText:",httpReq.responseText)
-          this.products =  JSON.parse(httpReq.responseText)
-          console.log("2. products:",this.products )
-          this.processProducts();
-        }
-        this.updateReady( )
-    }.bind(this))
-
-    this.sendMessage("POST", "/designproductdata/",
-        function (httpReq){
-          if (httpReq.readyState === 4 && httpReq.status === 200) {
-            console.log("1. responseText:",httpReq.responseText)
-
+            console.log("1. responseText:", httpReq.responseText)
+            this.products = JSON.parse(httpReq.responseText)
+           // console.log("2. products:", this.products)
+           // console.log({ ...this.products });
+            this.processProducts();
           }
-
+          this.updateReady()
         }.bind(this)
     )
 
-    this.sendMessage("GET", "/wp-json/custom-api/v1/products",
+    // Optional: fetch cart total
+    this.sendMessage("GET", "/wp-json/boatnames/v1/cart-total",
         function (httpReq){
           if (httpReq.readyState === 4 && httpReq.status === 200) {
-            console.log("1. responseText:",httpReq.responseText)
-
+            const data = JSON.parse(httpReq.responseText)
+            console.log("Cart total:", data.carttotal)
           }
-
         }.bind(this)
     )
 

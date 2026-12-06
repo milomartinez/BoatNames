@@ -69,7 +69,20 @@ export default {
     },
     
     methods:{
+      sendMessage:function ( method,  endpoint, callbackFunc) {
+        let httpReq = new XMLHttpRequest();
+        httpReq.onreadystatechange = function() {
+          if( httpReq.readyState === 4 ){
+            //console.log("endpoint:"+endpoint+" status:"+httpReq.status)
+            callbackFunc(httpReq)
+          }
+        }.bind(this)
 
+        httpReq.open(method, endpoint, true);
+        httpReq.setRequestHeader("Content-Type", "application/json");
+        //httpReq.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
+        httpReq.send()
+      },
         onClick(){
 
             switch(this.$route.name){
@@ -109,7 +122,7 @@ export default {
         },
 
         getCartTotal(){
-            var xhttp = new XMLHttpRequest();
+     /*       var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
 				if (xhttp.readyState == 4 && xhttp.status == 200) {
              
@@ -122,7 +135,16 @@ export default {
 			}.bind(this)
 			xhttp.open("POST", '/bncarttotal/', true);
 			xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
-			xhttp.send();
+			xhttp.send();*/
+          this.sendMessage("GET", "/wp-json/boatnames/v1/cart-total",
+              function (httpReq){
+                if (httpReq.readyState === 4 && httpReq.status === 200) {
+                  const data = JSON.parse(httpReq.responseText)
+                  this.carttotal = data.carttotal
+                  console.log("Cart total:", data.carttotal)
+                }
+              }.bind(this)
+          )
 
         }
     },

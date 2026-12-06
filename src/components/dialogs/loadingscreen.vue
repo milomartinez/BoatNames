@@ -33,10 +33,10 @@ export default {
      },
 
     watch:{
-        display:function(val){
+       /* display:function(val){
             if(!val)
                 this.$root.$emit('response_recv','jejeje')
-        }
+        }*/
     }
 
 }

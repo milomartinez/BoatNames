@@ -12,16 +12,17 @@ module.exports = defineConfig({
     devtool: 'source-map'
   },
 
-  ...(isDev && {
     devServer: {
       proxy: {
-        '/api': {
+        '/wp-json/boatnames': {
           target: 'https://www.boatnames.com.au',
           changeOrigin: true,
-          pathRewrite: { '^/api': '' },
           secure: false,
+          pathRewrite: {
+            '^/wp-json/boatnames': '/wp-json/boatnames'
+          }
         }
       }
     }
-  })
+
 })
