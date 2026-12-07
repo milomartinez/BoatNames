@@ -88,7 +88,7 @@ export default {
     },
 
     created()  {
-      console.log(this.$store.state.design_products)
+     // console.log(this.$store.state.design_products)
         this.data = this.$store.state.design_products.liferingname.variations;
         this.combo_data=[];
          this.combo_data.push(0)

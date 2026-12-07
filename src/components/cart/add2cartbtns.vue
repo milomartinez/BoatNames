@@ -122,26 +122,13 @@ export default {
         },
 
         getCartTotal(){
-     /*       var xhttp = new XMLHttpRequest();
-			xhttp.onreadystatechange = function() {
-				if (xhttp.readyState == 4 && xhttp.status == 200) {
-             
-                    var response =  JSON.parse(xhttp.responseText)
-                        console.log("response:",response)
-                    this.carttotal = response.carttotal
-                //    console.log("response:",response)
-                 //   console.log("arttotal:",this.carttotal)
-				}
-			}.bind(this)
-			xhttp.open("POST", '/bncarttotal/', true);
-			xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
-			xhttp.send();*/
-          this.sendMessage("GET", "/wp-json/boatnames/v1/cart-total",
+
+          this.sendMessage("GET", "/wp-json/boatnames/v1/cart-total?_=" + Date.now(),
               function (httpReq){
                 if (httpReq.readyState === 4 && httpReq.status === 200) {
                   const data = JSON.parse(httpReq.responseText)
                   this.carttotal = data.carttotal
-                  console.log("Cart total:", data.carttotal)
+                 // console.log("Cart total:", data.carttotal)
                 }
               }.bind(this)
           )

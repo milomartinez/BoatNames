@@ -34,6 +34,19 @@ add_filter('rest_pre_serve_request', function ($response) {
     return $response;
 }, 999);
 
+// Never let SiteGround's proxy/CDN or browsers cache our endpoints.
+// Without this, SG served a stale response (old 6-product list / 404) for up to 1h,
+// and cart-total (per-visitor) was being cached publicly.
+add_filter('rest_post_dispatch', function ($response, $server, $request) {
+    if (strpos($request->get_route(), '/boatnames/v1') === 0 && $response instanceof WP_HTTP_Response) {
+        $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0, s-maxage=0');
+        $response->header('Pragma', 'no-cache');
+        $response->header('X-Cache-Enabled', 'False');
+        if (!defined('DONOTCACHEPAGE')) define('DONOTCACHEPAGE', true);
+    }
+    return $response;
+}, 10, 3);
+
 add_action('init', function () {
     if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
         if (isset($_SERVER['REQUEST_URI']) && strpos($_SERVER['REQUEST_URI'], '/wp-json/boatnames/') !== false) {
@@ -99,10 +112,26 @@ function bn_get_design_products() {
     return rest_ensure_response(['designproducts' => $products]);
 }
 
+// Stable keys the Vue app expects (store/index.js uses design_products.<key>).
+// Keyed by product ID so renaming a product in WP Admin never breaks the app.
+function bn_product_key($product) {
+    $map = [
+        3249 => 'boatname',
+        1909 => 'sidenames',
+        2025 => 'transomname',
+        2110 => 'liferingname',
+        2104 => 'tenderto',
+        2093 => 'homeport',
+        2083 => 'regonumbers',
+    ];
+    $id = $product->get_id();
+    return $map[$id] ?? strtolower(str_replace(' ', '', $product->get_name()));
+}
+
 function bn_build_product_data($product) {
     $product_data = [
         'id'         => $product->get_id(),
-        'product'    => strtolower(str_replace(' ', '', $product->get_name())),
+        'product'    => bn_product_key($product),
         'variations' => [],
     ];
 
@@ -117,7 +146,7 @@ function bn_build_product_data($product) {
 
         foreach ($attributes as $key => $value) {
             $key_clean = strtolower(str_replace('pa_', '', $key));
-            if (in_array($key_clean, ['size', 'colors'], true)) {
+            if (in_array($key_clean, ['size', 'colors', 'amount'], true)) {
                 $variation_item['attribute_' . $key_clean] = $value;
             }
         }

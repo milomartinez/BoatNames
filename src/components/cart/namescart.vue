@@ -293,11 +293,15 @@ export default {
         },
      
         setupData(tag){
-          console.log(JSON.stringify(this.design_products, null, 2));
-            this.namesdata[tag].products = this.design_products[tag];
-          console.log("here 1")
-            var tmp = this.namesdata[tag].products.variations
-          console.log("here 2"+tmp)
+          //console.log(JSON.stringify(this.design_products, null, 2));
+            var prod = this.design_products && this.design_products[tag];
+            if (!prod || !prod.variations)
+                return; // product data not loaded yet
+
+            this.namesdata[tag].products = prod;
+
+            var tmp = prod.variations
+
             if (tmp == null)
                 return;
                 
@@ -310,7 +314,7 @@ export default {
             }
 
             this.namesdata[tag].items.sort(this.mysort);
-          console.log("here 1")
+
             //if(this.namesdata[tag].selected  == null)
             //this.namesdata[tag].selected = this.namesdata[tag].items[0];
     
@@ -318,7 +322,7 @@ export default {
 
         updatePrices(){
             this.current_price = {}
-            console.log("this.namesdata : "+ this.namesdata);
+          //  console.log("this.namesdata : "+ this.namesdata);
             for(var name in this.namesdata){
             
                 var each    = this.namesdata[name]   

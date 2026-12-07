@@ -14,7 +14,7 @@
 					<LoadingScreen />
 					<DialogManager />            
 					<keep-alive >            
-						<router-view />
+						<router-view v-if="ready" />
 					</keep-alive>
 					<HelpController />				
 				</v-container>
@@ -59,7 +59,7 @@ export default {
 	methods: {
 		...mapActions(['updateReady', 'updateDesignProducts','updateDesignData']),
 		processProducts(){
-      console.log("process products")
+      //console.log("process products")
 			this.updateDesignProducts(this.products);
 
 		},
@@ -102,30 +102,35 @@ export default {
 	beforeMount:  function()  {
     this.products = new Map()
     this.design_data = jDesignData
-		//this.products = jProducts
     this.$store.state.design_products = 	this.design_data
 
 		this.processDesignData();
-		//this.processProducts();
-    //this.updateReady( )
+
+    // Load local products first (fallback) so components never mount without data,
+    // then the API response below replaces them when it arrives.
+		this.products = jProducts
+		this.processProducts();
+    this.updateReady()
 
 
-    var endpoint = "/wp-json/boatnames/v1/products";
+    var endpoint = "/wp-json/boatnames/v1/products?_=" + Date.now(); // cache-buster: SiteGround CDN served stale responses
     this.sendMessage("GET", endpoint,
         function (httpReq){
           if (httpReq.readyState === 4 && httpReq.status === 200) {
-            console.log("1. responseText:", httpReq.responseText)
-            this.products = JSON.parse(httpReq.responseText)
+            //console.log("1. responseText:", httpReq.responseText)
+           // this.products = JSON.parse(httpReq.responseText)
            // console.log("2. products:", this.products)
            // console.log({ ...this.products });
             this.processProducts();
+            this.updateReady() // only on success; on failure we keep the local fallback data
+          } else {
+            console.warn("Products API failed (status " + httpReq.status + "), using local designproduct.json")
           }
-          this.updateReady()
         }.bind(this)
     )
-
+/*
     // Optional: fetch cart total
-    this.sendMessage("GET", "/wp-json/boatnames/v1/cart-total",
+    this.sendMessage("GET", "/wp-json/boatnames/v1/cart-total?_=" + Date.now(),
         function (httpReq){
           if (httpReq.readyState === 4 && httpReq.status === 200) {
             const data = JSON.parse(httpReq.responseText)
@@ -133,7 +138,7 @@ export default {
           }
         }.bind(this)
     )
-
+*/
   },
 
 

@@ -149,7 +149,7 @@ export default {
             xhttp.send();*/
 
           // Optional: fetch cart total
-          this.sendMessage("GET", "/wp-json/boatnames/v1/cart-total",
+          this.sendMessage("GET", "/wp-json/boatnames/v1/cart-total?_=" + Date.now(),
               function (httpReq){
                 if (httpReq.readyState === 4 && httpReq.status === 200) {
                   const data = JSON.parse(httpReq.responseText)
