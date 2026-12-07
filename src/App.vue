@@ -14,11 +14,21 @@
 					<LoadingScreen />
 					<DialogManager />            
 					<keep-alive >            
-						<router-view v-if="ready" />
+						<router-view />
 					</keep-alive>
 					<HelpController />				
 				</v-container>
 			</v-sheet>  
+			<v-snackbar
+				v-model="products_error"
+				timeout="-1"
+				color="error"
+				top>
+				Couldn't load prices, please refresh the page.
+				<template v-slot:action="{ attrs }">
+					<v-btn text v-bind="attrs" @click="reloadPage()">Refresh</v-btn>
+				</template>
+			</v-snackbar>
 		<!--	<Stripe />
 		-->
 	
@@ -50,6 +60,7 @@ export default {
 
 		design_data:null,
 		products:null,
+		products_error:false,
 	}),
 	
 	computed:{
@@ -58,6 +69,9 @@ export default {
 	},
 	methods: {
 		...mapActions(['updateReady', 'updateDesignProducts','updateDesignData']),
+		reloadPage() {
+			window.location.reload();
+		},
 		processProducts(){
       //console.log("process products")
 			this.updateDesignProducts(this.products);
@@ -78,6 +92,7 @@ export default {
       }.bind(this)
 
       httpReq.open(method, endpoint, true);
+      httpReq.timeout = 30000; // on timeout readyState goes to 4 with status 0 -> handled as a failure
       httpReq.setRequestHeader("Content-Type", "application/json");
       //httpReq.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
       httpReq.send()
@@ -106,22 +121,32 @@ export default {
 
 		this.processDesignData();
 
-    // Products come only from the API; pages render (router-view v-if="ready")
-    // once the response arrives, so components never mount without data.
+    // Products come only from the API. Pages render immediately (components handle
+    // missing data and update when it arrives); the loading overlay blocks clicks meanwhile.
+    this.$store.state.loading_screen = true
 
 
     var endpoint = "/wp-json/boatnames/v1/products?_=" + Date.now(); // cache-buster: SiteGround CDN served stale responses
     this.sendMessage("GET", endpoint,
         function (httpReq){
+          this.$store.state.loading_screen = false
+          var ok = false
           if (httpReq.readyState === 4 && httpReq.status === 200) {
-            //console.log("1. responseText:", httpReq.responseText)
-            this.products = JSON.parse(httpReq.responseText)
+            try {
+              this.products = JSON.parse(httpReq.responseText)
+              ok = !!(this.products && this.products.designproducts)
+            } catch (e) {
+              ok = false
+            }
+          }
+          if (ok) {
            // console.log("2. products:", this.products)
            // console.log({ ...this.products });
             this.processProducts();
-            this.updateReady() // only on success: pages render once products are loaded
+            this.updateReady()
           } else {
-            console.warn("Products API failed (status " + httpReq.status + "), pages will not render")
+            console.warn("Products API failed (status " + httpReq.status + ")")
+            this.products_error = true
           }
         }.bind(this)
     )

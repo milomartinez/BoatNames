@@ -50,7 +50,7 @@
                             <v-btn class="primary "
                                 
                                 @click="add2Cart( each)"
-                                :disabled="!each.bt_enable"
+                                :disabled="!each.bt_enable || prices.HomePort[id] == null"
                                 >
                             Add to Cart
                             </v-btn> 
@@ -164,6 +164,10 @@ export default {
                     'lifering','tender','design_products','prices','cart','xtrainfo_homeport'])
     },
      watch: {
+        design_products(){
+            this.processHomeport()
+            this.updatePrices()
+        },
         xtrainfo(_val){
 			this.$store.state.xtrainfo_homeport = _val
 		},
@@ -234,13 +238,17 @@ export default {
             this.addTenderToCart();
         },
         processHomeport() {
-            var homeport = this.$store.state.design_products.homeport;
+            var homeport = this.design_products && this.design_products.homeport;
+            if (!homeport || !homeport.variations)
+                return; // not loaded yet; runs again when the API answers
             this.portdata.homeport.items = [];
             for (var each in homeport.variations) {
                 var o = homeport.variations[each];
-                this.portdata.homeport.items.push(o.attribute_size);
+                if (!this.portdata.homeport.items.includes(o.attribute_size))
+                    this.portdata.homeport.items.push(o.attribute_size);
             }   
-            this.portdata.homeport.selected =  this.portdata.homeport.items[0]
+            if (!this.portdata.homeport.items.includes(this.portdata.homeport.selected))
+                this.portdata.homeport.selected =  this.portdata.homeport.items[0]
         },
 
         updatePrices(){
@@ -256,7 +264,10 @@ export default {
 
         getHomePort:function( obj) 	{
 	
-			var homeport = this.design_products.homeport.variations; 
+			var hp = this.design_products && this.design_products.homeport;
+			if (!hp || !hp.variations)
+				return null; // not loaded yet
+			var homeport = hp.variations; 
 			this.cart['homeport'] = {};
 			this.cart['homeport'].id = this.design_products.homeport.id
 			var combo_pick = obj.selected;
@@ -280,8 +291,10 @@ export default {
 			var result = null;
 			if(tmp.length > 0) 	{
 				result = tmp.filter(function(v){return nColors == v.attribute_colors})[0];
-				this. cart['homeport'].variation_id = result.id;
 			}
+			if (!result)
+				return null;
+			this.cart['homeport'].variation_id = result.id;
 			return result.price; 
 
         },

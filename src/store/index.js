@@ -58,11 +58,13 @@ export default new Vuex.Store({
 	actions: {
 		updateDesignProducts(ctx, _products){
 
-			ctx.state.design_products = {};						
+			// Build first, then assign once: reactive, and watchers see the complete object
+			var products = {};
 			for (var each in _products.designproducts ) {
 				var prod = _products.designproducts[each];
-				ctx.state.design_products[prod.product] = prod;
-			}    
+				products[prod.product] = prod;
+			}
+			ctx.state.design_products = products;
 		
 		},
 

@@ -53,10 +53,13 @@ export default {
         }
     },
     computed:{
-        ...mapState(['lifering','lifering_uptxt','lifering_bottomtxt']),     
+        ...mapState(['lifering','lifering_uptxt','lifering_bottomtxt','design_products']),     
     },
 
     watch:{
+        design_products(){
+            this.loadData()
+        },
         up_txt(newval){
             this.$store.state.lifering_uptxt = newval
             
@@ -68,6 +71,16 @@ export default {
     },
    
     methods:{
+        // Runs on creation and again when the products API answers
+        loadData(){
+            var p = this.design_products && this.design_products.liferingname;
+            this.data = (p && p.variations) ? p.variations : [];
+            this.combo_data=[];
+            this.combo_data.push(0)
+            for(var each in this.data){
+                this.combo_data.push( this.data[each].attribute_amount);
+            }
+        },
         getSelected(){              
             var winnner = null
             for(var each in this.data){
@@ -88,13 +101,7 @@ export default {
     },
 
     created()  {
-     // console.log(this.$store.state.design_products)
-        this.data = this.$store.state.design_products.liferingname.variations;
-        this.combo_data=[];
-         this.combo_data.push(0)
-        for(var each in this.data){
-            this.combo_data.push( this.data[each].attribute_amount);
-        }
+        this.loadData()
     }
 }
 </script>

@@ -72,7 +72,7 @@
                                 </v-card>  
                                 </v-col>
                                 <v-btn                                     
-                                    :disabled="!each.bt_enable"
+                                    :disabled="!each.bt_enable || prices.RegoNumber[id] == null"
                                     @click="add2Cart(id, each)"
                                     class="primary mx-4 my-2">
                                     Add to Cart
@@ -144,7 +144,9 @@ export default {
 		xtrainfo:null,
     }),
       watch: {
-		
+		design_products(){
+			this.updatePrices()
+		},
 		xtrainfo(_val){
 			this.$store.state.xtrainfo_regonumbers = _val
 		},
@@ -203,7 +205,10 @@ export default {
         getRegoPrice:function( obj) {	
 		
          
-			var regonumbers = this.design_products.regonumbers.variations; 
+			var rn = this.design_products && this.design_products.regonumbers;
+			if (!rn || !rn.variations)
+				return null; // not loaded yet; price shows empty
+			var regonumbers = rn.variations; 
    
 			this.cart['regonumbers'] = {};
 			this.cart['regonumbers'].id = this.design_products.regonumbers.id
@@ -229,8 +234,10 @@ export default {
 			var result = null;
 			if(tmp.length > 0) 	{
 				result = tmp.filter(function(v){return nColors == v.attribute_colors})[0];
-				this.cart['regonumbers'].variation_id = result.id;
 			}
+			if (!result)
+				return null;
+			this.cart['regonumbers'].variation_id = result.id;
 			return result.price; 
 
 	},

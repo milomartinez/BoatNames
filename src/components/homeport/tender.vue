@@ -49,15 +49,28 @@ export default {
         }
     },
     watch:{
+        design_products(){
+            this.loadData()
+        },
 
         tender_model(newval){
             this.$store.state.tender_txt = newval
         }
     },
     computed:{
-        ...mapState(['cart','tender_txt'])
+        ...mapState(['cart','tender_txt','design_products'])
     },
     methods:{
+        // Runs on creation and again when the products API answers
+        loadData(){
+            var p = this.design_products && this.design_products.tenderto;
+            this.data = (p && p.variations) ? p.variations : [];
+            this.combo_data=[];
+            this.combo_data.push(0)
+            for(var each in this.data){
+                this.combo_data.push( this.data[each].attribute_amount);
+            }
+        },
         getSelected(){
              
             var winnner = null
@@ -80,14 +93,7 @@ export default {
       
     },
     created() {
-
-        this.data = this.$store.state.design_products.tenderto.variations;
-        this.combo_data=[];
-         this.combo_data.push(0)
-        for(var each in this.data){
-            this.combo_data.push( this.data[each].attribute_amount);
-        }
-        //console.log(    this.combo_data);
+        this.loadData()
     }
 }
 </script>

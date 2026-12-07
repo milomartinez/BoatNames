@@ -131,7 +131,7 @@
                                     <v-btn class="ma-auto primary"
                                             
                                             @click="add2Cart(each, id)"
-                                            :disabled="!each.bt_enable">
+                                            :disabled="!each.bt_enable || !current_price || !current_price[id]">
                                             Add to Cart
                                     </v-btn> 
                                      </v-row>
@@ -201,12 +201,12 @@ export default {
     watch: {
         
 
-        readyCount(){
-   
+        // Products API answered: rebuild size lists and prices
+        design_products(){
             for (var tag in this.namesdata){        
                 this.setupData(tag);
-            }                
-            
+            }
+            this.updatePrices()
         },
 		xtrainfo(_val){
 			this.$store.state.xtrainfo_boatname = _val
