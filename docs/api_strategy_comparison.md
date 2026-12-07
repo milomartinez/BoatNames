@@ -4,7 +4,7 @@
 The current custom PHP plugin (`../src/wp_phps/backup/designtool.php`) breaks on WordPress updates because it's installed as a regular plugin. We need a stable way to fetch product data (7 products, 230 variations with pricing) from WooCommerce.
 
 ## Why We're Using Hardcoded JSON Files (Current State)
-The app currently loads product data from local JSON files (`src/assets/data/designproduct.json`, `designdata.json`, `colorpalette.json`) because **the old custom API endpoint was failing/returning errors**. This workaround is **not optimal**:
+The app currently loads product data from local JSON files (`../src/assets/data/designproduct_example.json`, `designdata.json`, `colorpalette.json`) because **the old custom API endpoint was failing/returning errors**. This workaround is **not optimal**:
 
 - **Price changes require manual code updates** - Every time a price changes in WooCommerce, someone must manually edit `designproduct.json` and redeploy the Vue app
 - **New products can't be added dynamically** - When a new product is added in WooCommerce (like the new one being requested), it won't appear in the app until the JSON is manually updated and redeployed

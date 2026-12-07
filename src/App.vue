@@ -29,7 +29,7 @@
 //import axios from 'axios';
 
 import jDesignData		from "@/assets/data/designdata.json";
-import jProducts		from "@/assets/data/designproduct.json";
+//import jProducts		from "@/assets/data/designproduct_example.json";
 import jColors			from "@/assets/data/colorpalette.json";  
 
 import HelpController	from "@/components/helps/helpcontroller.vue";
@@ -46,7 +46,7 @@ export default {
 	DialogManager, LoadingScreen,},
 
 	data: () => ({
-		jDesignData,jProducts,
+		jDesignData,//jProducts,
 
 		design_data:null,
 		products:null,
@@ -106,11 +106,8 @@ export default {
 
 		this.processDesignData();
 
-    // Load local products first (fallback) so components never mount without data,
-    // then the API response below replaces them when it arrives.
-		this.products = jProducts
-		this.processProducts();
-    this.updateReady()
+    // Products come only from the API; pages render (router-view v-if="ready")
+    // once the response arrives, so components never mount without data.
 
 
     var endpoint = "/wp-json/boatnames/v1/products?_=" + Date.now(); // cache-buster: SiteGround CDN served stale responses
@@ -118,13 +115,13 @@ export default {
         function (httpReq){
           if (httpReq.readyState === 4 && httpReq.status === 200) {
             //console.log("1. responseText:", httpReq.responseText)
-           // this.products = JSON.parse(httpReq.responseText)
+            this.products = JSON.parse(httpReq.responseText)
            // console.log("2. products:", this.products)
            // console.log({ ...this.products });
             this.processProducts();
-            this.updateReady() // only on success; on failure we keep the local fallback data
+            this.updateReady() // only on success: pages render once products are loaded
           } else {
-            console.warn("Products API failed (status " + httpReq.status + "), using local designproduct.json")
+            console.warn("Products API failed (status " + httpReq.status + "), pages will not render")
           }
         }.bind(this)
     )

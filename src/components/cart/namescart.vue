@@ -349,14 +349,14 @@ export default {
         
             var tag = obj.tag;
 			var selection = obj.selected;
+			var prod = this.design_products && this.design_products[tag];
+			if (!prod || !prod.variations)
+				return null; // product data not loaded yet; updatePrices shows 0
+
 			this.cart[tag] = {};
+			this.cart[tag].id = prod.id;
 
-    //        console.log("tag:",tag)
-    //        console.log("this.design_products:",this.design_products)
-			this.cart[tag].id = this.design_products[tag].id;
-
-
-			var tmp = this.design_products[tag].variations;
+			var tmp = prod.variations;
      
 			tmp = tmp.filter(function(v){return selection == v.attribute_size});
         
