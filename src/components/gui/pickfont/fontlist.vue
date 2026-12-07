@@ -66,7 +66,7 @@ export default {
 }
 </script>
 <style  scoped>
-@import '~@/assets/css/fonts.css';
+/* fonts.css now lives in public/fnts/ and is loaded from main.js */
 #fntitem{
   font-size: 2rem;
 }
