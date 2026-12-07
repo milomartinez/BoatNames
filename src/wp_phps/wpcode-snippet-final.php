@@ -123,6 +123,8 @@ function bn_product_key($product) {
         2104 => 'tenderto',
         2093 => 'homeport',
         2083 => 'regonumbers',
+        17461 => 'clubname',
+        17468 => 'sailnumber',
     ];
     $id = $product->get_id();
     return $map[$id] ?? strtolower(str_replace(' ', '', $product->get_name()));
@@ -132,6 +134,7 @@ function bn_build_product_data($product) {
     $product_data = [
         'id'         => $product->get_id(),
         'product'    => bn_product_key($product),
+        'slug'       => $product->get_slug(),
         'variations' => [],
     ];
 

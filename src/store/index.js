@@ -315,6 +315,38 @@ export default new Vuex.Store({
 
 		},
 
+		// Plain per-sticker products (Club, Sail Number): no font/colour data, quantity = number of stickers
+		addStickerToCart:function(ctx, obj){
+
+			// Product page if the API gives a slug, else the site root (WC handles add-to-cart on any URL)
+			var smsg = (obj.slug ? '/product/' + obj.slug + '/' : '/') +
+				'?add-to-cart=' + obj.id +
+				'&variation_id=' + obj.variation_id +
+				'&quantity=' + obj.qty +
+				'&wccpf_' + obj.field + '=' + encodeURIComponent(obj.text);
+
+			var self = ctx.state;
+			self.loading_screen = true
+
+			var xhttp = new XMLHttpRequest();
+			xhttp.onreadystatechange = function() {
+				if (xhttp.readyState != 4)
+					return;
+				self.loading_screen = false
+				if (xhttp.status == 200) {
+					var response =  xhttp.responseText
+					self.info = response
+					self.msg_popups = {type: "RESPONSE_OK", data: obj.label, extra:response}
+					$(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash]);
+				} else {
+					console.warn("Add to cart failed for " + obj.label + " (status " + xhttp.status + ")")
+				}
+			}
+			xhttp.open("POST", smsg, true);
+			xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
+			xhttp.send();
+		},
+
 		removeFromCart:function(ctx, tag) {
 			if (typeof ctx.state.cart[tag] == 'undefined')
 				return;

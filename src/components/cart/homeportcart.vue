@@ -122,6 +122,7 @@
         </div>
                 
         </v-card>
+        <StickerCart />
         <v-row>
 			<v-text-field 
                 class="ma-4"
@@ -136,8 +137,10 @@
 <script>
 
 import {mapState,  mapActions} from 'vuex'
+import StickerCart from '@/components/cart/stickercart'
 export default {
     name:"home-port-cart",
+    components: { StickerCart },
     data:()=>({
         portdata:{
             homeport:{
