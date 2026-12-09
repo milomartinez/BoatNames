@@ -1,16 +1,18 @@
 <template>
-    <v-btn text icon color="indigo" @click="onclick"   style="background-color: transparent; box-shadow: none; border-color: transparent;">
+    <v-btn variant="text" icon color="indigo" @click="onclick"   style="background-color: transparent; box-shadow: none; border-color: transparent;">
       <v-icon>mdi-help-circle-outline</v-icon>
     </v-btn>
 </template>
 <script>
+import {mapMutations} from 'vuex'
 export default {
     name:"HelpTipBt",
     props:["id"],
     methods:{
+        ...mapMutations(['setDialogue']),
 
         onclick() {
-             this.$store.state.dialogue = this.id;
+             this.setDialogue(this.id);
         }
     }
 }

@@ -5,15 +5,15 @@
         :disabled="getDisabled"
         width="100%"
         :height="getHeight" >
-        <v-container fill-height>
-            <v-row class="white--text title justify-center "   > 
+        <v-container class="fill-height">
+            <v-row class="text-white text-h6 justify-center"   > 
                 Total Cart Amount : {{carttotal.toLocaleString('us-US', { style: 'currency', currency: 'AUD' })   }} 
             </v-row>      
         </v-container>
       </v-card>
 </template>
 <script>
-import {mapState} from 'vuex'
+import {mapState, mapMutations} from 'vuex'
 
 export default {
     
@@ -34,7 +34,6 @@ export default {
 
           this.getCartTotal()
         },
-        deep:true
     },
     
     computed:{
@@ -54,7 +53,7 @@ export default {
         },
 
         getHeight(){
-            return this.$vuetify.breakpoint.xs ? '95%' : '100%';
+            return this.$vuetify.display.xs ? '95%' : '100%';
         },
 
         getDisabled(){
@@ -64,11 +63,12 @@ export default {
 
         getColor(){
 
-            return this.carttotal > 0?'primary':"grey" 
+            return this.carttotal > 0?'bg-primary':"bg-grey" 
         },      
     },
     
     methods:{
+      ...mapMutations(['setAddableFlag']),
       sendMessage:function ( method,  endpoint, callbackFunc) {
         let httpReq = new XMLHttpRequest();
         httpReq.onreadystatechange = function() {
@@ -89,13 +89,13 @@ export default {
 
                 case 'startpage':
                 case 'addeffects':
-                   this.addable.names.popup = true;
+                   this.setAddableFlag({ product: 'names', key: 'popup', value: true });
                     break;
                 case 'rego':
-                      this.addable.regonumbers.popup = true;
+                      this.setAddableFlag({ product: 'regonumbers', key: 'popup', value: true });
                     break;
                 case 'homeport':
-                    this.addable.homeport.popup = true;
+                    this.setAddableFlag({ product: 'homeport', key: 'popup', value: true });
                     break;
             }
         },

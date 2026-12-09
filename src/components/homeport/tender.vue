@@ -14,11 +14,11 @@
                     :items="combo_data"
                     label="Tender to"
                     :disabled="tender_model == null"
-                    @change="getSelected()"
+                    @update:model-value="getSelected()"
                 />
             </v-row>
             <v-row align="center" justify="center">
-                <v-img
+                <v-img cover
                     
                     :src="image"
                     :lazy-src="image"
@@ -34,7 +34,8 @@
     </v-container>
 </template>
 <script>
-import {mapState, } from 'vuex'
+import { img } from "@/imagePath";
+import {mapState, mapMutations} from 'vuex'
 
 export default {
     name:"Tender-comp",
@@ -45,7 +46,7 @@ export default {
             select:null,
             data:null,
             combo_data:null,
-            image: require('@/assets/images/Australian-Tender-To-inflatable-dinghy-lettering.png')
+            image: img('Australian-Tender-To-inflatable-dinghy-lettering.png')
         }
     },
     watch:{
@@ -54,13 +55,14 @@ export default {
         },
 
         tender_model(newval){
-            this.$store.state.tender_txt = newval
+            this.setTenderText(newval)
         }
     },
     computed:{
         ...mapState(['cart','tender_txt','design_products'])
     },
     methods:{
+        ...mapMutations(['setTender', 'setTenderText']),
         // Runs on creation and again when the products API answers
         loadData(){
             var p = this.design_products && this.design_products.tenderto;
@@ -81,8 +83,7 @@ export default {
                     break
                 }
             }
-            this.$store.state.tender = {}
-            this.$store.state.tender = winnner
+            this.setTender(winnner)
             if(winnner == null){
                 this.$nextTick(() =>  {
                     this.select = null

@@ -8,10 +8,10 @@
        
         <v-card>
             <v-card-title
-            class="headline grey lighten-2"
-            primary-title>
+            class="text-h5 bg-grey-lighten-2 d-flex align-center"
+            >
             <v-col  cols="2" md="4" align="right" @click="goPrev()">
-                 <v-icon  x-large color="primary">mdi-menu-left</v-icon>
+                 <v-icon  size="x-large" color="primary">mdi-menu-left</v-icon>
             </v-col>
             <v-col cols="8"  md="4" justify="center" align="center">
                 <v-row justify="center" >
@@ -26,7 +26,7 @@
                 </v-row>
             </v-col>
             <v-col  cols="2"  md="4" align="left" @click="goNext()">
-              <v-icon x-large color="primary">mdi-menu-right</v-icon>
+              <v-icon size="x-large" color="primary">mdi-menu-right</v-icon>
             </v-col>
             </v-card-title>
 
@@ -39,7 +39,6 @@
               <DesignTips6 v-if="dialog_id == 6"/>
               <DesignTips7 v-if="dialog_id == 7"/>
               <DesignTips8 v-if="dialog_id == 8"/>
-             <!-- <DesignTips9 v-if="dialog_id == 9"/> -->
               <DesignTips10 v-if="dialog_id == 9"/>
               <DesignTips11 v-if="dialog_id == 10"/>
               <DesignTips12 v-if="dialog_id == 11"/>
@@ -63,7 +62,6 @@ import DesignTips5 from "@/components/helps/design-tips5.vue";
 import DesignTips6 from "@/components/helps/design-tips6.vue";
 import DesignTips7 from "@/components/helps/design-tips7.vue";
 import DesignTips8 from "@/components/helps/design-tips8.vue";
-//import DesignTips9 from "@/components/helps/designtips9.vue";
 import DesignTips10 from "@/components/helps/design-tips10.vue";
 import DesignTips11 from "@/components/helps/design-tips11.vue";
 import DesignTips12 from "@/components/helps/design-tips12.vue";
@@ -71,7 +69,7 @@ import DesignTips13 from "@/components/helps/design-tips13.vue";
 import DesignTips14 from "@/components/helps/design-tips14.vue";
 import DesignTips15 from "@/components/helps/design-tips15.vue";
 import DesignTips16 from "@/components/helps/design-tips16.vue";
-import {mapState} from 'vuex' 
+import {mapState, mapMutations} from 'vuex' 
   export default {
     name:"help-controller",
     components: { DesignTips1, DesignTips2,DesignTips3,DesignTips4 ,DesignTips5,DesignTips6,
@@ -95,26 +93,26 @@ import {mapState} from 'vuex'
 		...mapState(['dialogue']),
     },
     methods:{
+        ...mapMutations(['setDialogue']),
         closeDialogue(){
             this.dialog = false;
-            this.$store.state.dialogue = null;
+            this.setDialogue(null);
             this.dialog_id = null;
         },
         clikcOutside(){
-           this.$store.state.dialogue = null;
+           this.setDialogue(null);
            this.dialog_id = null;
         },
 
         goNext(){
-          this.$store.state.dialogue++;
-          if(this.$store.state.dialogue > this.max_tips)
-            this.$store.state.dialogue=this.min_tips
+          // Number(): the help buttons pass the id as a string
+          var next = Number(this.dialogue) + 1;
+          this.setDialogue(next > this.max_tips ? this.min_tips : next);
         },
 
         goPrev(){
-          this.$store.state.dialogue--;
-          if(this.$store.state.dialogue < this.min_tips)
-            this.$store.state.dialogue=this.max_tips
+          var prev = Number(this.dialogue) - 1;
+          this.setDialogue(prev < this.min_tips ? this.max_tips : prev);
         }
         
         

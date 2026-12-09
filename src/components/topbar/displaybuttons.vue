@@ -22,6 +22,8 @@
 </template>
 
 <script>
+import {mapMutations} from 'vuex'
+import eventBus from "@/eventBus";
 import jDefaultDesign   from "@/assets/data/defaultdesign.json";
 import Add2CartBtns    	from "@/components/cart/add2cartbtns.vue";
 
@@ -29,28 +31,29 @@ export default {
 	name:"DisplayButtons",
 	components:{Add2CartBtns },
 	methods: {
+		...mapMutations(['setCurrentDisplay', 'setDesignDisplays', 'setAddable']),
 		boatClick() {
-			this.$store.state.current_display = "BoatName"
+			this.setCurrentDisplay("BoatName");
 		},
 		
 		regoClick() {
-			this.$store.state.current_display = "RegoNumber"
+			this.setCurrentDisplay("RegoNumber");
 		},
 		
 		homeportClick() {
-			this.$store.state.current_display = "HomePort"
+			this.setCurrentDisplay("HomePort");
 		},
 
 		cleanCookies(){
 		
-			this.$store.state.design_displays = JSON.parse(JSON.stringify(jDefaultDesign));
-			this.$store.state.addable = {};
-
-			this.$store.state.addable.names 	= {popup:false, bt_visible:false}
-			this.$store.state.addable.homeport	= {popup:false, bt_visible:false}
-			this.$store.state.addable.regonumbers={popup:false, bt_visible:false}
+			this.setDesignDisplays(JSON.parse(JSON.stringify(jDefaultDesign)));
+			this.setAddable({
+				names:		{popup:false, bt_visible:false},
+				homeport:	{popup:false, bt_visible:false},
+				regonumbers:{popup:false, bt_visible:false},
+			});
 		
-			this.$root.$emit('reset_display',null)
+			eventBus.emit('reset_display',null)
 		}
 	}    
    

@@ -1,11 +1,11 @@
 <template>
-    <v-item-group  v-model="radio_selected" row @change="getRadioButton()">      
+    <v-item-group  v-model="radio_selected" row @update:model-value="getRadioButton()">      
         <v-row align="center" justify="center"> 
             <v-card  class="pa-5 mx-5"  color="#FFFFFF" flat> 
                 <v-row>
-                    <v-img :src="ShadowImg"  />   
+                    <v-img cover :src="ShadowImg" width="170" />   
                 </v-row>
-                <v-item  key ="shadow" v-slot:default="{ active, toggle }">
+                <v-item  key ="shadow" v-slot:default="{ isSelected: active, toggle }">
                     <v-col @click="toggle()">  
                         <v-row align="center" justify="center">                                
                             <v-icon  v-if="!active" >mdi-checkbox-blank-circle-outline</v-icon>
@@ -16,9 +16,9 @@
             </v-card>
             <v-card  class="pa-5 mx-5 "  color="#FFFFFF" flat> 
                 <v-row>
-                    <v-img :src="OutlineImg" />   
+                    <v-img cover :src="OutlineImg" width="170" />   
                 </v-row>
-                <v-item  key ="outline" v-slot:default="{ active, toggle }">
+                <v-item  key ="outline" v-slot:default="{ isSelected: active, toggle }">
                     <v-col  @click="toggle()">      
                         <v-row align="center" justify="center">                               
                             <v-icon  v-if="!active"  >mdi-checkbox-blank-circle-outline</v-icon>
@@ -29,9 +29,9 @@
             </v-card>
             <v-card  class="pa-5 mx-5"  color="#FFFFFF" flat> 
                 <v-row>
-                    <v-img :src="BothImg" />  
+                    <v-img cover :src="BothImg" width="170" />  
                 </v-row>
-                <v-item  key="both"  v-slot:default="{ active, toggle }">
+                <v-item  key="both"  v-slot:default="{ isSelected: active, toggle }">
                     <v-col  @click="toggle()">  
                         <v-row align="center" justify="center">  
                             <v-icon  v-if="!active"  >mdi-checkbox-blank-circle-outline</v-icon>
@@ -45,7 +45,9 @@
 </template>
 <script>
 
-import {mapState} from 'vuex' 
+import { img } from "@/imagePath";
+import eventBus from "@/eventBus";
+import {mapState, mapMutations} from 'vuex' 
 export default {
     name:"PickEffect",
      data () {
@@ -53,9 +55,9 @@ export default {
           model:null,
           radio_selected: null,
           prev_select:null,
-          BothImg: require('@/assets/images/both.png'),
-          ShadowImg: require('@/assets/images/shadow.png'),
-          OutlineImg: require('@/assets/images/outline.png')
+          BothImg: img('both.png'),
+          ShadowImg: img('shadow.png'),
+          OutlineImg: img('outline.png')
       }
     },
 
@@ -64,6 +66,7 @@ export default {
     },
     methods:
     {
+        ...mapMutations(['setCurrentDisplay', 'updateDisplay']),
         getRadioButton()
         {
             var display = true;
@@ -75,30 +78,30 @@ export default {
 
 
 			this.$cookies.set("radio_selected",this.radio_selected)
-            this.$store.state.current_display =  "BoatName";
-            this.design_displays.BoatName.shadow.enable = false;
-            this.design_displays.BoatName.stroke.enable = false;
+            this.setCurrentDisplay("BoatName");
+            this.updateDisplay({ display: 'BoatName', path: 'shadow.enable', value: false });
+            this.updateDisplay({ display: 'BoatName', path: 'stroke.enable', value: false });
             switch(this.radio_selected )
             {
                 case 0://shadow  
-                    this.design_displays.BoatName.effect = "Shadow";        
+                    this.updateDisplay({ display: 'BoatName', path: 'effect', value: "Shadow" });
                  //   this.design_displays.BoatName.shadow.color = "#000000" ;    
-                    this.design_displays.BoatName.shadow.enable = (this.radio_selected == 0)?true:false;
+                    this.updateDisplay({ display: 'BoatName', path: 'shadow.enable', value: (this.radio_selected == 0)?true:false });
                 break;
                 case 1://outline
-                     this.design_displays.BoatName.effect = "Outline";  
-                    this.design_displays.BoatName.stroke.enable = true;
+                     this.updateDisplay({ display: 'BoatName', path: 'effect', value: "Outline" });
+                    this.updateDisplay({ display: 'BoatName', path: 'stroke.enable', value: true });
             
                 break;
                 case 2://both
-                    this.design_displays.BoatName.effect = "ShadowOutline";  
-                    this.design_displays.BoatName.stroke.enable = true;
-                    this.design_displays.BoatName.shadow.enable = true;
+                    this.updateDisplay({ display: 'BoatName', path: 'effect', value: "ShadowOutline" });
+                    this.updateDisplay({ display: 'BoatName', path: 'stroke.enable', value: true });
+                    this.updateDisplay({ display: 'BoatName', path: 'shadow.enable', value: true });
               
                 break;
                 default:
-                    this.design_displays.BoatName.shadow.enable = false;
-                    this.design_displays.BoatName.stroke.enable = false;
+                    this.updateDisplay({ display: 'BoatName', path: 'shadow.enable', value: false });
+                    this.updateDisplay({ display: 'BoatName', path: 'stroke.enable', value: false });
                 break;
             }
 
@@ -110,7 +113,7 @@ export default {
     created(){
 
 
-        this.$root.$on('reset_display',() => {
+        eventBus.on('reset_display',() => {
 
             console.log("jere")
             this.model = null;

@@ -1,8 +1,8 @@
 <template>
     <v-row align="center">      
         <a>{{this.title}}</a>
-        <v-item-group v-model="radio_selected" row @change="getRadioButton()">
-            <v-item  key="both"  v-slot:default="{ active, toggle }">
+        <v-item-group v-model="radio_selected" row @update:model-value="getRadioButton()">
+            <v-item  key="both"  v-slot:default="{ isSelected: active, toggle }">
                 <v-col  @click="toggle()">   
                     <v-icon  v-if="!active"  >mdi-checkbox-blank-circle-outline</v-icon>
                     <v-icon  v-if="active"   >mdi-circle-slice-8</v-icon>           

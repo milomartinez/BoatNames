@@ -7,11 +7,10 @@
 		max-width="480px"		
 
 		>
-		<template v-slot:activator="{ on }">
+		<template v-slot:activator="{ props }">
 			<v-btn
-				color="secondary lighten-2"
-				dark
-				v-on="on">
+				color="secondary-lighten-2"
+				v-bind="props">
 				Choose Letter Style
 			</v-btn>       
 		</template>  
@@ -43,7 +42,8 @@
 						</v-col>    
 						<v-card-actions>
 							<v-btn
-							small
+							size="small"
+							variant="elevated"
 							color="primary"          
 							@click="dialog = false" >
 							close
@@ -62,7 +62,7 @@
 						:style="scroll_height"
 						class="overflow-y-auto"
 						>   
-						<FontsList  :display_type="dtype" :filter="select" /> 
+						<FontsList  :display_type="dtype" :filter="select" @closeDialog="dialog = false" /> 
 				
 					</v-row> 
 				</v-container>
@@ -74,6 +74,7 @@
 
 <script>
 
+import {mapGetters} from 'vuex'
 import FontsList from "@/components/gui/pickfont/fontlist.vue";
 import MultilayerName   from "@/components/topbar/multilayername.vue";
 
@@ -105,7 +106,7 @@ export default {
 	},
 	methods:{
 		getFntName() {
-			return this.$store.state.design_displays[this.$store.state.current_display].font
+			return this.currentDesign ? this.currentDesign.font : null
 		},
 
 		getStyle(){
@@ -145,6 +146,7 @@ export default {
 	},
 
 	computed:{
+	...mapGetters(['currentDesign']),
 
 	
 	},
@@ -164,7 +166,7 @@ export default {
 </script>
 
 <style scoped>
-   >>>.my-custom-dialog {
+   :deep(.my-custom-dialog) {
     align-self: flex-end;
   }
 </style>

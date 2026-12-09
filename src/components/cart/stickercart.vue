@@ -4,7 +4,7 @@
             v-for="(each, key) in visibleStickers"
             :key="key"
             class="ma-2 pa-2"
-            outlined>
+            variant="outlined">
             <div class="ma-2">
                 <h2>{{ each.name }}</h2>
                 <v-row>
@@ -13,7 +13,7 @@
                             v-model="each.text"
                             :label="each.name"
                             :placeholder="each.placeholder"
-                            outlined>
+                            variant="outlined">
                         </v-text-field>
                     </v-col>
                     <v-col cols="12" md="5">
@@ -21,7 +21,7 @@
                             v-model="each.selected"
                             :items="each.items"
                             label="Height"
-                            outlined>
+                            variant="outlined">
                         </v-select>
                     </v-col>
                 </v-row>
@@ -34,14 +34,14 @@
                             </v-col>
                             <v-col cols="12" md="7">
                                 <v-card class="mx-2" min-width="120px" min-height="50">
-                                    <v-card-title primary-title class="justify-center">
+                                    <v-card-title  class="justify-center text-center">
                                         <a class="auto-size-link" v-if="total(key) != null">
                                             {{ total(key).toLocaleString('us-US', { style: 'currency', currency: 'AUD' }) }}
                                         </a>
                                     </v-card-title>
                                 </v-card>
                             </v-col>
-                            <v-btn class="primary"
+                            <v-btn color="primary"
                                 :disabled="!canAdd(key)"
                                 @click="add2Cart(key)">
                                 Add to Cart

@@ -5,14 +5,15 @@
                 placeholder="Your Home Port"
                 label="Your Home Port"
                 v-model="homeport"  
-                @input="onChange()"      
-                outlined  > 
+                @update:model-value="onChange()"      
+                variant="outlined"  > 
             </v-text-field> 
         </v-col>     
     </v-row>
 </template>
 <script>
-import {mapState} from 'vuex' 
+import eventBus from "@/eventBus";
+import {mapState, mapMutations} from 'vuex' 
 
 export default {
 
@@ -24,22 +25,23 @@ export default {
 		...mapState(['addable','design_displays'])
 	},
 	methods: {
+		...mapMutations(['setCurrentDisplay', 'updateDisplay', 'setAddableFlag']),
 		onChange (){
-			this.$store.state.current_display =  "HomePort";
-			this.addable.homeport.bt_visible = true;
+			this.setCurrentDisplay("HomePort");
+			this.setAddableFlag({ product: 'homeport', key: 'bt_visible', value: true });
 	
 			if(this.homeport.length == 0) {
 				this.homeport = null;
-				this.addable.homeport.bt_visible = false;
-				this.$store.state.design_displays.HomePort.text = "Home Port";
+				this.setAddableFlag({ product: 'homeport', key: 'bt_visible', value: false });
+				this.updateDisplay({ display: 'HomePort', path: 'text', value: "Home Port" });
 			} 
 			else{
-				this.$store.state.design_displays.HomePort.text = this.homeport;
+				this.updateDisplay({ display: 'HomePort', path: 'text', value: this.homeport });
 			}
 		},
 	},
 	created(){
-		this.$root.$on('reset_display',() => {
+		eventBus.on('reset_display',() => {
 			this.homeport = null;
 		})
 	},

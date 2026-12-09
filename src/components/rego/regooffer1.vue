@@ -1,7 +1,7 @@
 <template>
     <v-row>
         <v-col cols="2">
-            <v-chip static color="secondary" large >
+            <v-chip color="secondary" size="large">
             Bonus
             </v-chip>
             </v-col>

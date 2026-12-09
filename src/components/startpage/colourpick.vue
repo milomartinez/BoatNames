@@ -14,6 +14,7 @@
 </template>
 <script>
 
+import {mapState, mapMutations} from 'vuex'
 import madvColorPalette from "@/components/gui/colorpalette.vue";
    
 export default {
@@ -23,33 +24,35 @@ export default {
     data: () => ({
     
 
-      color_array :null,
    
     }),
 
+    computed: {
+        ...mapState({ color_array: 'pickable_colors' }),
+    },
     methods:
     {
+      ...mapMutations(['setCurrentDisplay', 'updateDisplay']),
       boatColorPicked(newcolor)
       {       
         var _color ={ color: "rgba(255,255,255)", name:"White"};
         if(newcolor != null)
           _color = newcolor;
-        this.$store.state.current_display =  "BoatName";  
-        this.$store.state.design_displays["BoatName"].back_color = _color;
+        this.setCurrentDisplay("BoatName");
+        this.updateDisplay({ display: 'BoatName', path: 'back_color', value: _color });
       },
       nameColorPicked(newcolor)     {
 
         var _color = { color: "rgba(0,0,0)", name:"Black"};
         if(newcolor != null)
           _color = newcolor;
-        this.$store.state.current_display =  "BoatName";
-        this.$store.state.design_displays["BoatName"].font_color = _color;
+        this.setCurrentDisplay("BoatName");
+        this.updateDisplay({ display: 'BoatName', path: 'font_color', value: _color });
       },
        
     },
     created()
     {
-      this.color_array = this.$store.state.pickable_colors;
 
     }
 }

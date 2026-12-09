@@ -13,9 +13,9 @@
 	"Turquiose"	: {"name":"Turquiose",			"color":"rgba(0,154,138)"},
 	"Teal"		: {"name":"Teal",				"color":"rgba(5,98,96)"},
 	
-	"Silver"	: {"name":"Silver",				"color":"rgba(192,192,192)",	"image":"@/assets/images/Silver.jpg"},
-	"Gold"		: {"name":"Gold",				"color":"rgba(212,175,55)",		"image":"@/assets/images/Gold.jpg"},
-	"MetalCoal"	: {"name":"Metallic Charcoal",	"color":"rgba(54,69,79)",		"image":"@/assets/images/Charcoal.jpg"},
+	"Silver"	: {"name":"Silver",				"color":"rgba(192,192,192)",	"image":"images/Silver.jpg"},
+	"Gold"		: {"name":"Gold",				"color":"rgba(212,175,55)",		"image":"images/Gold.jpg"},
+	"MetalCoal"	: {"name":"Metallic Charcoal",	"color":"rgba(54,69,79)",		"image":"images/Charcoal.jpg"},
 	"HotPink"	: {"name":"Hot Pink",			"color":"rgba(255,0,146)"},	
 	"Purple"	: {"name":"Purple",				"color":"rgba(131,43,128)"},
 	"Burgandy"	: {"name":"Burgandy",			"color":"rgba(153, 0, 2)"},

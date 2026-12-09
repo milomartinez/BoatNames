@@ -1,6 +1,6 @@
 <template>
 <v-container>
-    <v-card outlined class="pa-4"> 
+    <v-card variant="outlined" class="pa-4"> 
         <v-row align="center" class="mx-3">
             <h1>Extras</h1>
             <v-spacer></v-spacer>
@@ -9,7 +9,7 @@
         <br/>
         <v-row>
             <v-col align="center">
-                 <v-img :src="require('@/assets/images/designtip/DesignTipImage_14.png')" max-width="263px" />
+                 <v-img cover :src="$img('designtip/DesignTipImage_14.png')" max-width="263px" />
             </v-col>
         </v-row>
         <v-row>
@@ -23,7 +23,7 @@
         </v-row>
         <v-row>
             <v-col align="center">
-                 <v-img :src="require('@/assets/images/designtip/DesignTipImage_15.png')" max-width="194px" />
+                 <v-img cover :src="$img('designtip/DesignTipImage_15.png')" max-width="194px" />
             </v-col>
         </v-row>
         <v-row>

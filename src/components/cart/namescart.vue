@@ -9,7 +9,7 @@
             <v-col cols="12" md="6">
           
                     <v-card  color="blue" width="100%" class="justify-center">
-                    <v-card-title primary-title class="justify-center white--text" style="word-break: break-word" >
+                    <v-card-title  class="justify-center text-center text-white" style="word-break: break-word" >
                     
                             PLEASE READ ALL INFO
                      
@@ -27,12 +27,12 @@
         <div :key=each.name v-for="(each,id) in this.namesdata">              
             <v-card 
                 class="my-2"
-                outlined>
+                variant="outlined">
                 <v-container class="ma-4">
                     <v-row>
                         <v-col cols="12" md="5"></v-col>
                         <v-col cols="12" md="3"></v-col>         
-                        <v-col cols="12" md="4"> <a class="mx-1 red--text font-weight-bold">We will Restrict the Length to this ONLY if it is longe</a></v-col>
+                        <v-col cols="12" md="4"> <a class="mx-1 text-red font-weight-bold">We will Restrict the Length to this ONLY if it is longe</a></v-col>
                     </v-row>
 
                     <v-row class="my-1">
@@ -52,10 +52,10 @@
                   
                             <v-select
                               class="mr-4"
-                                item-text="text"
+                                item-title="text"
                                 v-model="each.selected"
                                 :items="mesHeight"
-                                outlined 
+                                variant="outlined" 
                              
                                 label="Height"                       
                                 >                
@@ -68,7 +68,7 @@
                                 class="mr-4 auto-size-label"
                                 v-model="each.maxlength"
                                 label="RESTRICT Lenght (Optional)"
-                                outlined  >        
+                                variant="outlined"  >        
                             </v-text-field> 
                         </v-col>
                     </v-row>
@@ -97,9 +97,9 @@
                                         class="mr-4"                        
                                         v-model="each.qty"
                                         :items="comboQty"
-                                        item-text="text"
+                                        item-title="text"
                                         item-value="value"
-                                        outlined 
+                                        variant="outlined" 
                                         label="Quantity"                       
                                         >   </v-select>
                                     </v-row>
@@ -112,7 +112,7 @@
                                         </v-col>   
                                         <v-col cols="12" md="7"> 
                                             <v-card  >
-                                                <v-card-title primary-title class="justify-center">
+                                                <v-card-title  class="justify-center text-center">
                                                     <a  class="auto-size-link" v-if="current_price !=  null">
                                                     {{(each.qty*current_price[id]).toLocaleString('us-US', { style: 'currency', currency: 'AUD' }) }}
                                                     </a>  
@@ -128,7 +128,7 @@
                                 <v-col cols="4" />
                                 <v-col cols="8" >   
                                     <v-row  align="center" justify="center">  
-                                    <v-btn class="ma-auto primary"
+                                    <v-btn color="primary" class="ma-auto"
                                             
                                             @click="add2Cart(each, id)"
                                             :disabled="!each.bt_enable || !current_price || !current_price[id]">
@@ -151,7 +151,7 @@
 				v-model="xtrainfo"
 				placeholder="Extra Info"
 				label="Extra Info"
-				outlined  >          
+				variant="outlined"  >          
                 <template v-slot:label>
                  <h3>Extra Info</h3 >
                 </template>
@@ -162,7 +162,8 @@
 </template>
 <script>
 
-import {mapState,  mapActions} from 'vuex'
+import eventBus from "@/eventBus";
+import {mapState, mapActions, mapMutations} from 'vuex'
 
 export default {
     name:"names-cart",
@@ -209,7 +210,7 @@ export default {
             this.updatePrices()
         },
 		xtrainfo(_val){
-			this.$store.state.xtrainfo_boatname = _val
+			this.setXtraInfo({ product: 'boatname', text: _val })
 		},
 		namesdata: {		
 			handler(){		// do stuff    
@@ -260,13 +261,14 @@ export default {
         },
 
         currentBreakpoint() {
-      return this.$vuetify.breakpoint.name;
+      return this.$vuetify.display.name;
     }
          
         
     },
     
     methods:{
+        ...mapMutations(['setXtraInfo', 'setPrice', 'setCartItem']),
 
         ...mapActions(['removeFromCart','addNamesToCart']),
 
@@ -332,7 +334,7 @@ export default {
          
                 var tmp = this.getNamePrice(obj)
    
-                this.prices.BoatName[name]   = (tmp  == null)?null:tmp.price
+                this.setPrice({ group: 'BoatName', name: name, value: (tmp  == null)?null:tmp.price })
 
                if(this.prices.BoatName[name]  == null)
                this.current_price[name] = 0
@@ -353,8 +355,8 @@ export default {
 			if (!prod || !prod.variations)
 				return null; // product data not loaded yet; updatePrices shows 0
 
-			this.cart[tag] = {};
-			this.cart[tag].id = prod.id;
+			var item = { id: prod.id };
+			this.setCartItem({ tag: tag, item: item });
 
 			var tmp = prod.variations;
      
@@ -380,7 +382,7 @@ export default {
 			var elem = tmp.filter(function(v){return nColors == v.attribute_colors})[0];	 
             if(typeof elem == 'undefined')
                 return null;
-            this.cart[tag].variation_id = elem.id;	
+            this.setCartItem({ tag: tag, item: { id: prod.id, variation_id: elem.id } });	
 
 			return elem	
         },
@@ -404,7 +406,7 @@ export default {
         }
                 
 
-        this.$root.$on('response_recv',() => {
+        eventBus.on('response_recv',() => {
 console.log("here")
              for (var each in this.namesdata) {
                  this.namesdata[each].bt_enable = true;

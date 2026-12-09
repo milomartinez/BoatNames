@@ -1,10 +1,7 @@
-import Vue from 'vue'
-import Vuex from 'vuex'
+import { createStore } from 'vuex'
 import $ from 'jquery'
 
-Vue.use(Vuex)
-
-export default new Vuex.Store({
+export default createStore({
 	state: {
 		prices:{
 			BoatName:{
@@ -48,38 +45,126 @@ export default new Vuex.Store({
 		xtrainfo_boatname:null,
 		xtrainfo_regonumbers:null,
 		xtrainfo_homeport:null,
-
-		
-		
+		info:null,		// last add-to-cart response
 	},
+
+	getters: {
+		// Design of the display being edited (BoatName / RegoNumber / HomePort)
+		currentDesign: state => state.design_displays ? state.design_displays[state.current_display] : null,
+	},
+
+	// All state changes go through these (strict mode is on in development and throws otherwise)
 	mutations: {
-
+		setCurrentDisplay(state, display) {
+			state.current_display = display;
+		},
+		setDesignDisplays(state, displays) {
+			state.design_displays = displays;
+		},
+		// Set one field of a display; path can be nested: {display:'BoatName', path:'shadow.enable', value:true}
+		updateDisplay(state, { display, path, value }) {
+			var keys = path.split('.');
+			var target = state.design_displays[display];
+			for (var i = 0; i < keys.length - 1; i++)
+				target = target[keys[i]];
+			target[keys[keys.length - 1]] = value;
+		},
+		setDesignProducts(state, products) {
+			state.design_products = products;
+		},
+		setDesignData(state, data) {
+			state.design_data = data;
+		},
+		// Colour list + the colour -> name lookup used in the cart URLs
+		setPickableColors(state, colors) {
+			state.pickable_colors = colors;
+			var dict = {};
+			for (var each in colors)
+				dict[colors[each].color] = colors[each].name;
+			state.rgbaDictionary = dict;
+		},
+		setDialogue(state, id) {
+			state.dialogue = id;
+		},
+		setLoadingScreen(state, on) {
+			state.loading_screen = on;
+		},
+		incrementReady(state) {
+			state.ready++;
+		},
+		setAddable(state, addable) {
+			state.addable = addable;
+		},
+		// {product:'names'|'regonumbers'|'homeport', key:'popup'|'bt_visible', value}
+		setAddableFlag(state, { product, key, value }) {
+			state.addable[product][key] = value;
+		},
+		// {group:'BoatName'|'RegoNumber'|'HomePort', name, value}
+		setPrice(state, { group, name, value }) {
+			state.prices[group][name] = value;
+		},
+		// {tag, item:{id, variation_id}}
+		setCartItem(state, { tag, item }) {
+			state.cart[tag] = item;
+		},
+		removeCartItem(state, tag) {
+			delete state.cart[tag];
+		},
+		setMsgPopup(state, popup) {
+			state.msg_popups = popup;
+		},
+		clearMsgPopup(state) {
+			state.msg_popups.type = null;
+		},
+		// Add-to-cart answered OK: show the confirmation dialog
+		cartResponse(state, { data, response }) {
+			state.info = response;
+			state.msg_popups = { type: "RESPONSE_OK", data: data, extra: response };
+			state.loading_screen = false;
+		},
+		// {product:'boatname'|'regonumbers'|'homeport', text}
+		setXtraInfo(state, { product, text }) {
+			state['xtrainfo_' + product] = text;
+		},
+		setLifering(state, variation) {
+			state.lifering = variation;
+		},
+		setLiferingText(state, { position, text }) {	// position: 'up' | 'bottom'
+			state['lifering_' + position + 'txt'] = text;
+		},
+		setTender(state, variation) {
+			state.tender = variation;
+		},
+		setTenderText(state, text) {
+			state.tender_txt = text;
+		},
 	},
+
 	actions: {
 		updateDesignProducts(ctx, _products){
 
-			// Build first, then assign once: reactive, and watchers see the complete object
+			// Build first, then commit once: watchers see the complete object
 			var products = {};
 			for (var each in _products.designproducts ) {
 				var prod = _products.designproducts[each];
 				products[prod.product] = prod;
 			}
-			ctx.state.design_products = products;
+			ctx.commit('setDesignProducts', products);
 		
 		},
 
 		updateDesignData(ctx, _designData){
 
-			ctx.state.design_data = {}
+			var data = {};
 			for(var each in _designData.regonumbers) {
 				var p = _designData.regonumbers[each];
-				ctx.state.design_data [p.type] = p;
+				data[p.type] = p;
 			}
+			ctx.commit('setDesignData', data);
 		},
 
 		updateReady(ctx ){
-         //   console.log("update ready")
-			ctx.state.ready++;
+			ctx.commit('incrementReady');
 		},
 
 		addNamesToCart:function(ctx, obj) {			
@@ -123,22 +208,16 @@ export default new Vuex.Store({
 			if(display_names.effect){
 				smsg += '&wccpf_effect='+display_names.effect
 			}
-			var self = ctx.state;   	 
-			self.loading_screen = true
-
+			ctx.commit('setLoadingScreen', true);
 
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
 				if (xhttp.readyState == 4 && xhttp.status == 200) {
 					var response =  xhttp.responseText
-					self.info = response 
-					self.msg_popups = {type: "RESPONSE_OK", data:"BoatName", extra:response}
+					ctx.commit('cartResponse', {data:"BoatName", response});
 					$(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash]);
-					self.loading_screen = false
-
-			
 				}
-			}.bind(this)
+			}
 			
 			xhttp.open("POST", smsg, true);
 			xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
@@ -167,20 +246,14 @@ export default new Vuex.Store({
 			smsg += "&wccpf_homeportcolour="+ ctx.state.rgbaDictionary[ display_names.font_color.color]
 
 
-			var self = ctx.state;   
-
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
 				if (xhttp.readyState == 4 && xhttp.status == 200) {
 					var response =  xhttp.responseText
-					self.info = response, 
-					self.msg_popups = {type: "RESPONSE_OK", data:"HomePort", extra:response},
+					ctx.commit('cartResponse', {data:"HomePort", response});
 					$(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash]);
-					self.loading_screen = false
-
-			
 				}
-			}.bind(this)
+			}
 			xhttp.open("POST", smsg, true);
 			xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
 			xhttp.send();	
@@ -222,21 +295,15 @@ export default new Vuex.Store({
 				smsg += "&wccpf_more_info="+ctx.state.xtrainfo_regonumbers
 
 
-			var self = ctx.state;   
-
 			console.log("yacth:",smsg);
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
 				if (xhttp.readyState == 4 && xhttp.status == 200) {
 					var response =  xhttp.responseText
-					self.info = response, 
-					self.msg_popups = {type: "RESPONSE_OK", data:"RegoNumber", extra:response},
+					ctx.commit('cartResponse', {data:"RegoNumber", response});
 					$(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash]);
-					self.loading_screen = false
-
-			
 				}
-			}.bind(this)
+			}
 			xhttp.open("POST", smsg, true);
 			xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
 			xhttp.send();	
@@ -266,20 +333,14 @@ export default new Vuex.Store({
 			}
 			console.log(att_amount);
 			//smsg += "&quantity="+att_amount
-			var self = ctx.state;   
-
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
 				if (xhttp.readyState == 4 && xhttp.status == 200) {
 					var response =  xhttp.responseText
-					self.info = response, 
-					self.msg_popups = {type: "RESPONSE_OK", data:"RegoNumber", extra:response},
+					ctx.commit('cartResponse', {data:"RegoNumber", response});
 					$(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash]);
-					self.loading_screen = false
-
-			
 				}
-			}.bind(this)
+			}
 			xhttp.open("POST", smsg, true);
 			xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
 			xhttp.send();
@@ -297,20 +358,14 @@ export default new Vuex.Store({
 			smsg = smsg.replace("{variation_id}",variation_id);
 			smsg = smsg.replace("{tendertolettering}",ctx.state.tender_txt);
 		
-			var self = ctx.state;   
-
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
 				if (xhttp.readyState == 4 && xhttp.status == 200) {
 					var response =  xhttp.responseText
-					self.info = response, 
-					self.msg_popups = {type: "RESPONSE_OK", data:"RegoNumber", extra:response},
+					ctx.commit('cartResponse', {data:"RegoNumber", response});
 					$(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash]);
-					self.loading_screen = false
-
-			
 				}
-			}.bind(this)
+			}
 			xhttp.open("POST", smsg, true);
 			xhttp.setRequestHeader("Content-Type", "application/x-www-form-urlencoded; UTF-8");
 			xhttp.send();	
@@ -327,18 +382,16 @@ export default new Vuex.Store({
 				'&quantity=' + obj.qty +
 				'&wccpf_' + obj.field + '=' + encodeURIComponent(obj.text);
 
-			var self = ctx.state;
-			self.loading_screen = true
+			ctx.commit('setLoadingScreen', true);
 
 			var xhttp = new XMLHttpRequest();
 			xhttp.onreadystatechange = function() {
 				if (xhttp.readyState != 4)
 					return;
-				self.loading_screen = false
+				ctx.commit('setLoadingScreen', false);
 				if (xhttp.status == 200) {
 					var response =  xhttp.responseText
-					self.info = response
-					self.msg_popups = {type: "RESPONSE_OK", data: obj.label, extra:response}
+					ctx.commit('cartResponse', {data: obj.label, response});
 					$(document.body).trigger('added_to_cart', [response.fragments, response.cart_hash]);
 				} else {
 					console.warn("Add to cart failed for " + obj.label + " (status " + xhttp.status + ")")
@@ -352,11 +405,13 @@ export default new Vuex.Store({
 		removeFromCart:function(ctx, tag) {
 			if (typeof ctx.state.cart[tag] == 'undefined')
 				return;
-			
-			delete  ctx.state.cart[tag];
+			ctx.commit('removeCartItem', tag);
 		},	
 	},
 	modules: {
 	},
+
+	// Throw on any state change made outside a mutation (development only: it deep-watches the whole state)
+	strict: process.env.NODE_ENV !== 'production',
 
 })

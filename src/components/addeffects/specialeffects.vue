@@ -2,14 +2,14 @@
    <v-container>
        <v-row  justify="center">
      
-                <v-item-group v-model="radio_selected" row @change="getRadioButton()" mandatory>
+                <v-item-group v-model="radio_selected" row @update:model-value="getRadioButton()" mandatory>
                     <v-container align="center" justify="center">
                         <v-row justify="center"> 
                             <v-card  class="px-5 mx-5 align-center" cols="12" md="4" color="#FFFFFF" flat> 
                                 <v-row>
-                                    <v-img :src="img_outline1" max-height="70" max-width="170"  />   
+                                    <v-img cover :src="img_outline1" width="170" max-height="70" max-width="170"  />   
                                 </v-row>
-                                <v-item  key ="thinclose" v-slot:default="{ active, toggle }">
+                                <v-item  key ="thinclose" v-slot:default="{ isSelected: active, toggle }">
                                     <v-row @click="toggle()" align="center" justify="center">  
                                         <v-col cols="2">                            
                                             <v-icon  v-if="!active"   >mdi-checkbox-blank-circle-outline</v-icon>
@@ -23,9 +23,9 @@
                             </v-card>
                             <v-card  class="px-5 mx-5 align-center" cols="12" md="4" color="#FFFFFF" flat> 
                                 <v-row>
-                                    <v-img :src="img_outline2"  max-height="70" max-width="170" />   
+                                    <v-img cover :src="img_outline2" width="170"  max-height="70" max-width="170" />   
                                 </v-row>
-                                <v-item  key ="thinwide" v-slot:default="{ active, toggle }">
+                                <v-item  key ="thinwide" v-slot:default="{ isSelected: active, toggle }">
                                     <v-row @click="toggle()" align="center" justify="center">    
                                         <v-col cols="2">                           
                                             <v-icon  v-if="!active"  >mdi-checkbox-blank-circle-outline</v-icon>
@@ -41,9 +41,9 @@
                         <v-row  justify="center" > 
                             <v-card  class="px-5 mx-5 align-center" cols="12" md="4" color="#FFFFFF" flat> 
                                 <v-row>
-                                    <v-img :src="img_outline3"  max-height="70" max-width="170"/>  
+                                    <v-img cover :src="img_outline3" width="170"  max-height="70" max-width="170"/>  
                                 </v-row>
-                                <v-item  key="thickclose"  v-slot:default="{ active, toggle }">
+                                <v-item  key="thickclose"  v-slot:default="{ isSelected: active, toggle }">
                                     <v-row @click="toggle()" align="center" justify="center">  
                                         <v-col cols="2">   
                                             <v-icon  v-if="!active"  >mdi-checkbox-blank-circle-outline</v-icon>
@@ -57,9 +57,9 @@
                             </v-card>
                             <v-card  class="px-5 mx-5 align-center" cols="12" md="4" color="#FFFFFF" flat> 
                                 <v-row>
-                                    <v-img :src="img_outline4"  max-height="70" max-width="170" />  
+                                    <v-img cover :src="img_outline4" width="170"  max-height="70" max-width="170" />  
                                 </v-row>
-                                <v-item  key="thickwide"  v-slot:default="{ active, toggle }">
+                                <v-item  key="thickwide"  v-slot:default="{ isSelected: active, toggle }">
                                     <v-row @click="toggle()" align="center" justify="center">  
                                         <v-col cols="2"> 
                                             <v-icon  v-if="!active"  >mdi-checkbox-blank-circle-outline</v-icon>
@@ -82,6 +82,9 @@
 </template>
 <script>
 
+import { img } from "@/imagePath";
+import eventBus from "@/eventBus";
+import {mapMutations} from 'vuex'
 export default {
     name:"SpecialEffect",
      data () {
@@ -90,10 +93,10 @@ export default {
             radio_selected: null,
             prev_select:null,
 
-            img_outline1:require('@/assets/images/outline.png'),
-            img_outline2:require('@/assets/images/outline2.png'),
-            img_outline3:require('@/assets/images/outline3.png'),
-            img_outline4:require('@/assets/images/outline4.png'),
+            img_outline1:img('outline.png'),
+            img_outline2:img('outline2.png'),
+            img_outline3:img('outline3.png'),
+            img_outline4:img('outline4.png'),
             outlines : ["thinclose","thinwide","thickclose","thickwide"]
     
         }
@@ -101,14 +104,15 @@ export default {
 
     methods:
     {
+        ...mapMutations(['updateDisplay']),
         getRadioButton(){
             var stype = this.outlines[this.radio_selected];           
-            this.$store.state.design_displays.BoatName.stroke.type = stype;
+            this.updateDisplay({ display: 'BoatName', path: 'stroke.type', value: stype });
         },        
     },
     
     created(){
-        this.$root.$on('reset_display',() => {
+        eventBus.on('reset_display',() => {
 
             this.model = null;
             this.radio_selected = null;

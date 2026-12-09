@@ -2,13 +2,13 @@
 </script>
 <template>
 <v-container>
-    <v-card outlined class="pa-4">
+    <v-card variant="outlined" class="pa-4">
       <v-row align="center" class="ma-2">
         <h2>Hint — Add an Outline or Shadow</h2>
       </v-row>
         <v-row>
             <v-col>
-                 <v-img :src="require('@/assets/images/tips/tip4_1.png')" contain  max-width="100%" />
+                 <v-img :src="$img('tips/tip4_1.png')"  max-width="100%" />
             </v-col>
         </v-row>
         <v-row>

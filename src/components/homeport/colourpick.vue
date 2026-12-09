@@ -11,29 +11,31 @@
 	</v-row>
 </template>
 <script>
+import {mapState, mapMutations} from 'vuex'
 import madvColorPalette from "@/components/gui/colorpalette.vue";
    
 export default {
     name:"ColourPick",
     components: {madvColorPalette  },
     
-    data: () => ({
-          color_array :null  
-    }),
+    data: () => ({}),
 
+    computed: {
+        ...mapState({ color_array: 'pickable_colors' }),
+    },
     methods: {
+		...mapMutations(['setCurrentDisplay', 'updateDisplay']),
 		boatColorPicked(color) {
 
-			this.$store.state.current_display =  "HomePort";
-			this.$store.state.design_displays["HomePort"].back_color = color;
+			this.setCurrentDisplay("HomePort");
+			this.updateDisplay({ display: 'HomePort', path: 'back_color', value: color });
 		},
 		nameColorPicked(color) {
-			this.$store.state.current_display =  "HomePort";
-			this.$store.state.design_displays["HomePort"].font_color = color;
+			this.setCurrentDisplay("HomePort");
+			this.updateDisplay({ display: 'HomePort', path: 'font_color', value: color });
 		},
 	},
     created() {
-      this.color_array = this.$store.state.pickable_colors;
     }
 }
 </script>

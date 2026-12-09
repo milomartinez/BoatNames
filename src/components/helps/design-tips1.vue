@@ -1,6 +1,6 @@
 <template>
 <v-container>
-    <v-card outlined class="pa-4">
+    <v-card variant="outlined" class="pa-4">
       <v-row align="center" class="ma-2">
         <h2> Hint - Enter Your Boat Name</h2>
 
@@ -13,7 +13,7 @@
                 The preview updates as you type, so you can see your design taking shape.
                 </a>
 
-                <v-img :src="require('@/assets/images/tips/tip1_1.png')" contain  max-width="100%"/>
+                <v-img :src="$img('tips/tip1_1.png')"  max-width="100%"/>
             </v-col>
         </v-row>
         <v-row class="pa-2" >
@@ -27,7 +27,7 @@
            </a>
          </v-col>
          <v-col cols=6>
-           <v-img :src="require('@/assets/images/tips/tip1_2.png')" contain  max-width="100%"/>
+           <v-img :src="$img('tips/tip1_2.png')"  max-width="100%"/>
          </v-col>
         </v-row>
 

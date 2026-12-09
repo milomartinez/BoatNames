@@ -5,8 +5,8 @@
             :color="getColor"
             width ='100%'
             :disabled="getDisabled">
-            <v-container fill-height>
-            <v-row class="white--text title justify-center "   > 
+            <v-container class="fill-height">
+            <v-row class="text-white text-h6 justify-center"   > 
                 Total Cart Amount : {{carttotal.toLocaleString('us-US', { style: 'currency', currency: 'AUD' })   }} 
 
             </v-row>      
@@ -17,7 +17,7 @@
 
 
 <script>
-import {mapState} from 'vuex'
+import {mapState, mapMutations} from 'vuex'
 
 export default {
     data: () => ({
@@ -81,6 +81,7 @@ export default {
     },
 
      methods:{
+       ...mapMutations(['setAddableFlag']),
        sendMessage:function ( method,  endpoint, callbackFunc) {
          let httpReq = new XMLHttpRequest();
          httpReq.onreadystatechange = function() {
@@ -102,13 +103,13 @@ export default {
 
                 case 'startpage':
                 case 'addeffects':
-                   this.addable.names.popup = true;
+                   this.setAddableFlag({ product: 'names', key: 'popup', value: true });
                     break;
                 case 'rego':
-                      this.addable.regonumbers.popup = true;
+                      this.setAddableFlag({ product: 'regonumbers', key: 'popup', value: true });
                     break;
                 case 'homeport':
-                    this.addable.homeport.popup = true;
+                    this.setAddableFlag({ product: 'homeport', key: 'popup', value: true });
                     break;
             }
         },

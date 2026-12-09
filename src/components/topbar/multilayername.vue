@@ -1,7 +1,8 @@
 <template>
 <v-card
-    outlined
-    shaped
+    variant="flat"
+    rounded="shaped"
+    style="overflow: visible"
     :color="backcolor"
     :height="size()" >      
   
@@ -13,7 +14,7 @@
 </template>
 <script>
 
-import {mapState} from 'vuex' 
+import {mapState, mapMutations} from 'vuex' 
 import jDefaultDesign   from "@/assets/data/defaultdesign.json";
 import jEffectSize      from "@/assets/data/effectktes.json";
 export default {
@@ -112,6 +113,7 @@ export default {
         }
     },
     methods:{
+        ...mapMutations(['setDesignDisplays', 'setAddable']),
 
         updateShadow(elem){
 
@@ -163,7 +165,8 @@ export default {
             
             this.$cookies.set("name_display", displays);
             this.$cookies.set("addable", this.addable);
-            var elem = displays[this.current_display]
+            var elem = displays && displays[this.current_display]
+            if (!elem) return;
             this.backcolor = elem.back_color.color;
             this.updateFntColor(elem.back_color.color);
             this.updateAllStyles('font-size',this.getFontSize());
@@ -179,12 +182,13 @@ export default {
 
         getName(){
 
-            return this.design_displays[this.current_display].text
+            // blank instead of a crash if the display is missing (e.g. a bad cookie)
+            return this.design_displays?.[this.current_display]?.text ?? ''
         },
 
         getFontSize(){
 
-            var size = {xs:45,sm:75,md:80}[this.$vuetify.breakpoint.name];   
+            var size = {xs:45,sm:75,md:80}[this.$vuetify.display.name];   
             size =  size ? size : 90
             var _scale = (typeof this.mscale == 'undefined')?1:this.mscale
             //console.log("my sacle:"+this.mscale+" _scale:"+_scale);
@@ -209,7 +213,7 @@ export default {
         },
 
         size () {
-            const size = {xs:100,sm:135}[this.$vuetify.breakpoint.name];
+            const size = {xs:100,sm:135}[this.$vuetify.display.name];
             return size ? size : 150
         },      
     },
@@ -221,25 +225,31 @@ export default {
         //var x = document.cookie;
         //document.cookie = "username=John Doe";
         //console.log("doc:",x);  
-        var snamedisplay = JSON.stringify(this.$cookies.get('name_display'));    
-        var name_display = JSON.parse(snamedisplay);
+        // Restore the design from cookies, but only if it has the expected shape:
+        // vue-cookies returns a raw string when a cookie isn't valid JSON, and a
+        // stale/foreign 'name_display' cookie (localhost cookies are shared across ports)
+        // would leave design_displays without BoatName/RegoNumber/HomePort.
+        var name_display = this.$cookies.get('name_display');
+        var jaddable     = this.$cookies.get('addable');
+        var isObject     = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+        var validDisplay = isObject(name_display) &&
+            ['BoatName', 'RegoNumber', 'HomePort'].every(k => isObject(name_display[k]));
 
-     
-        var jaddable = JSON.parse(JSON.stringify(this.$cookies.get('addable')));
-
-
-        if(name_display == null)
+        if (!validDisplay)
         {
-            this.$store.state.design_displays = jDefaultDesign;
+            if (name_display != null) {
+                this.$cookies.remove('name_display');
+                this.$cookies.remove('addable');
+            }
+            // a copy, so editing the design never changes the imported defaults (used by the reset button)
+            this.setDesignDisplays(JSON.parse(JSON.stringify(jDefaultDesign)));
         }
         else
         {
-            this.$store.state.design_displays = null;
-            this.$store.state.design_displays = {}
-            let newObj = JSON.parse(JSON.stringify(name_display))
-            this.$store.state.design_displays = newObj ;
-            this.$store.state.addable = jaddable;
-        }      
+            this.setDesignDisplays(JSON.parse(JSON.stringify(name_display)));
+            if (isObject(jaddable))
+                this.setAddable(JSON.parse(JSON.stringify(jaddable)));
+        }
     }
 }
 </script>

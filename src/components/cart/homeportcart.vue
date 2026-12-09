@@ -2,7 +2,7 @@
     <v-container>
         <v-card
             class="ma-2 pa-2"
-            outlined>
+            variant="outlined">
             <h2 >Home Port</h2>
             <div :key=id v-for="(each, id) in this.portdata" class="ma-2">
                 <v-row>
@@ -15,7 +15,7 @@
                         <v-select
                             v-model="each.selected"
                             :items="each.items"
-                            outlined
+                            variant="outlined"
        
                             label="Height"                       
                             >                
@@ -27,7 +27,7 @@
                             v-model="each.maxlength"
                             label="RESTRICT Lenght (Optional)"
                             class="auto-size-label"
-                            outlined  >        
+                            variant="outlined"  >        
 
                         </v-text-field> 
                     </v-col>                   
@@ -41,13 +41,13 @@
                             </v-col>
                             <v-col cols="12" md="7">
                             <v-card  class="mx-2" min-width="120px" min-height="50" >
-                               <v-card-title primary-title class="justify-center">
+                               <v-card-title  class="justify-center text-center">
                                    <a   class="auto-size-link" v-if="prices.HomePort[id]!= null"> {{prices.HomePort[id].toLocaleString('us-US', { style: 'currency', currency: 'AUD' }) }}</a>  
                                </v-card-title>
                                
                             </v-card>  
                             </v-col>
-                            <v-btn class="primary "
+                            <v-btn color="primary"
                                 
                                 @click="add2Cart( each)"
                                 :disabled="!each.bt_enable || prices.HomePort[id] == null"
@@ -62,7 +62,7 @@
         </v-card>
         <v-card
             class="ma-2 pa-2"
-            outlined>
+            variant="outlined">
             <div class="ma-2">
                 <v-row>
                     <a class="mx-4">Lifering</a>         
@@ -74,12 +74,12 @@
                             </v-col> 
                             <v-col cols="12" md="7"> 
                             <v-card class="mx-2" min-width="120px" min-height="50" >
-                                <v-card-title primary-title class="justify-center">
+                                <v-card-title  class="justify-center text-center">
                                     <a class="auto-size-link" v-if="liferingprice!= null"> {{liferingprice.toLocaleString('us-US', { style: 'currency', currency: 'AUD' })}} </a>  
                                 </v-card-title>                        
                             </v-card>  
                             </v-col>
-                            <v-btn class="primary "
+                            <v-btn color="primary"
                                 @click="addLifering2Cart"
                                 :disabled="liferingprice == null" >
                                 Add to Cart
@@ -91,7 +91,7 @@
         </v-card>
        <v-card 
             class="ma-2 pa-2"
-            outlined>
+            variant="outlined">
             <div class="ma-2">
                 <v-row>
                     <a class="mx-4">Tender</a>
@@ -103,12 +103,12 @@
                         </v-col>
                         <v-col cols="12" md="7">    
                             <v-card class="mx-2" min-width="120px" min-height="50" >
-                                <v-card-title primary-title class="justify-center">
+                                <v-card-title  class="justify-center text-center">
                                     <a class="auto-size-link" v-if="tenderprice!= null"> {{tenderprice.toLocaleString('us-US', { style: 'currency', currency: 'AUD' })}} </a>  
                                 </v-card-title>
                             </v-card>  
                         </v-col>
-                <v-btn class="primary"
+                <v-btn color="primary"
                
                     :disabled="tenderprice == null"
                     @click="addTender2Cart"
@@ -129,14 +129,15 @@
 				v-model="xtrainfo"
 				placeholder="Extra Info"
 				label="Extra Info"
-				outlined  >          
+				variant="outlined"  >          
 			</v-text-field> 
 		</v-row>
     </v-container>
 </template>
 <script>
 
-import {mapState,  mapActions} from 'vuex'
+import eventBus from "@/eventBus";
+import {mapState, mapActions, mapMutations} from 'vuex'
 import StickerCart from '@/components/cart/stickercart'
 export default {
     name:"home-port-cart",
@@ -169,7 +170,7 @@ export default {
             this.updatePrices()
         },
         xtrainfo(_val){
-			this.$store.state.xtrainfo_homeport = _val
+			this.setXtraInfo({ product: 'homeport', text: _val })
 		},
 
         lifering:{
@@ -179,7 +180,7 @@ export default {
                 else         
                     this.liferingprice = newval.price
 
-                this.prices.HomePort.lifering = (this.liferingprice == null)?0:this.liferingprice 
+                this.setPrice({ group: 'HomePort', name: 'lifering', value: (this.liferingprice == null)?0:this.liferingprice }) 
                
                
             },
@@ -192,7 +193,7 @@ export default {
                     this.tenderprice = null;
                 else               
                     this.tenderprice = newval.price
-                 this.prices.HomePort.tender = (this.tenderprice == null)?0:this.tenderprice 
+                 this.setPrice({ group: 'HomePort', name: 'tender', value: (this.tenderprice == null)?0:this.tenderprice }) 
                
             },
             deep: true
@@ -221,6 +222,7 @@ export default {
 	},
 
     methods:{
+        ...mapMutations(['setXtraInfo', 'setPrice', 'setCartItem']),
         ...mapActions(['getHomePort','removeFromCart','addPortToCart','addLiferingToCart','addTenderToCart']),
 
         add2Cart( each){
@@ -258,7 +260,7 @@ export default {
                 var obj     = {}
                 obj.selected= each.selected
                 obj.tag     = name
-                this.prices.HomePort[name]  = (obj  == null)?null:this.getHomePort(obj)                             
+                this.setPrice({ group: 'HomePort', name: name, value: (obj  == null)?null:this.getHomePort(obj) })                             
             }
         },
 
@@ -268,8 +270,8 @@ export default {
 			if (!hp || !hp.variations)
 				return null; // not loaded yet
 			var homeport = hp.variations; 
-			this.cart['homeport'] = {};
-			this.cart['homeport'].id = this.design_products.homeport.id
+			var cart_id = this.design_products.homeport.id
+			this.setCartItem({ tag: 'homeport', item: { id: cart_id } })
 			var combo_pick = obj.selected;
 			var tmp = homeport.filter(function(v){return combo_pick == v.attribute_size});
 			
@@ -294,7 +296,7 @@ export default {
 			}
 			if (!result)
 				return null;
-			this.cart['homeport'].variation_id = result.id;
+			this.setCartItem({ tag: 'homeport', item: { id: cart_id, variation_id: result.id } });
 			return result.price; 
 
         },
@@ -309,7 +311,7 @@ export default {
                 this.portdata.homeport.bt_enable = false
             }
 
-        this.$root.$on('response_recv',() => {
+        eventBus.on('response_recv',() => {
              for (var each in this.namesdata){
                  this.portdata[each].bt_enable = true;
              }

@@ -21,11 +21,11 @@
                     :items="combo_data"
                     label="Lifering Lettering"
                     :disabled="up_txt == null && bottom_txt == null"
-                    @change="getSelected()"
+                    @update:model-value="getSelected()"
                     ></v-combobox>
             </v-row>
             <v-row align="center" justify="center">
-                <v-img
+                <v-img cover
                     :src="image"
                     :lazy-src="image"
                     aspect-ratio="1"
@@ -38,7 +38,8 @@
     </v-container>
 </template>
 <script>
-import {mapState, } from 'vuex'
+import { img } from "@/imagePath";
+import {mapState, mapMutations} from 'vuex'
 
 export default {
     name:"Lifering-comp",
@@ -49,7 +50,7 @@ export default {
             select:null,
             data:null,
             combo_data:null,
-            image: require('@/assets/images/boat-Life-ring-lettering.png')
+            image: img('boat-Life-ring-lettering.png')
         }
     },
     computed:{
@@ -61,16 +62,17 @@ export default {
             this.loadData()
         },
         up_txt(newval){
-            this.$store.state.lifering_uptxt = newval
+            this.setLiferingText({ position: 'up', text: newval })
             
         },
         bottom_txt(newval){
-            this.$store.state.lifering_bottomtxt = newval
+            this.setLiferingText({ position: 'bottom', text: newval })
 
         }
     },
    
     methods:{
+        ...mapMutations(['setLifering', 'setLiferingText']),
         // Runs on creation and again when the products API answers
         loadData(){
             var p = this.design_products && this.design_products.liferingname;
@@ -90,8 +92,7 @@ export default {
                     break
                 }
             }
-            this.$store.state.lifering = {}
-            this.$store.state.lifering = winnner
+            this.setLifering(winnner)
             if(winnner == null){
                 this.$nextTick(() =>  {
                     this.select = null

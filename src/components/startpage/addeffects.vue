@@ -38,6 +38,7 @@
 </template>
 
 <script>
+import eventBus from "@/eventBus";
 import {mapState} from 'vuex' 
 
 import PickEffect      from "@/components/addeffects/pickeffect.vue";
@@ -64,7 +65,7 @@ export default {
 	},
 	
 	created(){
-		this.$root.$on('reset_display',() => {
+		eventBus.on('reset_display',() => {
 			this.display_special = false;
 		})
 	}

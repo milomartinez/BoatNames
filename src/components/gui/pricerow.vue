@@ -15,11 +15,11 @@
                     <v-select
                         v-model="select_name"
                         :items="items"
-                        outlined
-                        dense
+                        variant="outlined"
+                        density="compact"
                         height="10"
                         :label="combo_label"
-                        @change="getSelected()"
+                        @update:model-value="getSelected()"
                         >
                     </v-select>
                 </v-col>
@@ -36,8 +36,8 @@
             <v-row class="py-3">
                 <v-text-field 
                 v-model="input_maxlength"
-                @input="onMaxLengthChange(input_maxlength)"        
-                outlined  >        
+                @update:model-value="onMaxLengthChange(input_maxlength)"        
+                variant="outlined"  >        
                 </v-text-field> 
             </v-row>
         </v-col>

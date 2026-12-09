@@ -6,8 +6,8 @@
 					placeholder="Rego Number"
 					label="Rego Number"
 					v-model="input_regonumber"
-					@input="onChange(input_regonumber)"                
-					outlined  >          
+					@update:model-value="onChange(input_regonumber)"                
+					variant="outlined"  >          
 					
 				</v-text-field>      
 			</v-col>
@@ -24,7 +24,8 @@
 	</v-container>    
 </template>
 <script>
-import {mapState} from 'vuex' 
+import eventBus from "@/eventBus";
+import {mapState, mapMutations} from 'vuex' 
 
 export default {
 	name:"InputRego",
@@ -35,8 +36,8 @@ export default {
 
 	watch:{
 		slanted(val){
-			this.$store.state.current_display = "RegoNumber"
-			this.$store.state.design_displays[this.$store.state.current_display].slanted = val
+			this.setCurrentDisplay("RegoNumber")
+			this.updateDisplay({ display: 'RegoNumber', path: 'slanted', value: val })
 		}
 	},
 	
@@ -44,21 +45,22 @@ export default {
 		...mapState(['addable','design_displays','current_display'])
 	},
 	methods: {
+		...mapMutations(['setCurrentDisplay', 'updateDisplay', 'setAddableFlag']),
 		onChange()  {
-			this.$store.state.current_display =  "RegoNumber";           
-			this.addable.regonumbers.bt_visible = true;
+			this.setCurrentDisplay("RegoNumber");
+			this.setAddableFlag({ product: 'regonumbers', key: 'bt_visible', value: true });
 			if(this.input_regonumber.length == 0) {
 				this.input_regonumber = null;
-				this.addable.regonumbers.bt_visible = false;
-				this.$store.state.design_displays.RegoNumber.text = "Rego Number";
+				this.setAddableFlag({ product: 'regonumbers', key: 'bt_visible', value: false });
+				this.updateDisplay({ display: 'RegoNumber', path: 'text', value: "Rego Number" });
 			}
 			else{
-				this.$store.state.design_displays.RegoNumber.text = this.input_regonumber;
+				this.updateDisplay({ display: 'RegoNumber', path: 'text', value: this.input_regonumber });
 			}
 		}
 	},
 	created(){
-		this.$root.$on('reset_display',() => {
+		eventBus.on('reset_display',() => {
 			this.input_regonumber = null;
 		})
 	},

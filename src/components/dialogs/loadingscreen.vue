@@ -3,8 +3,8 @@
         v-model="display"
         persistent
         fullscreen>
-        <v-container fluid fill-height style="background-color: rgba(0, 0, 0, 0.5);">
-            <v-row justify="center"> 
+        <v-container fluid class="fill-height" style="background-color: rgba(0, 0, 0, 0.5);">
+            <v-row justify="center" align="center"> 
                <v-progress-circular       
                 indeterminate
                 size="80"
@@ -35,7 +35,7 @@ export default {
     watch:{
        /* display:function(val){
             if(!val)
-                this.$root.$emit('response_recv','jejeje')
+                eventBus.emit('response_recv','jejeje')
         }*/
     }
 

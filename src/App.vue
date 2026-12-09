@@ -13,9 +13,11 @@
 				<v-container  height="100%" width="100%"  >  
 					<LoadingScreen />
 					<DialogManager />            
-					<keep-alive >            
-						<router-view />
-					</keep-alive>
+					<router-view v-slot="{ Component }">
+						<keep-alive>
+							<component :is="Component" />
+						</keep-alive>
+					</router-view>
 					<HelpController />				
 				</v-container>
 			</v-sheet>  
@@ -23,10 +25,10 @@
 				v-model="products_error"
 				timeout="-1"
 				color="error"
-				top>
+				location="top">
 				Couldn't load prices, please refresh the page.
-				<template v-slot:action="{ attrs }">
-					<v-btn text v-bind="attrs" @click="reloadPage()">Refresh</v-btn>
+				<template v-slot:actions>
+					<v-btn variant="text" @click="reloadPage()">Refresh</v-btn>
 				</template>
 			</v-snackbar>
 		<!--	<Stripe />
@@ -41,6 +43,7 @@
 import jDesignData		from "@/assets/data/designdata.json";
 //import jProducts		from "@/assets/data/designproduct_example.json";
 import jColors			from "@/assets/data/colorpalette.json";  
+import { img }		from "@/imagePath";
 
 import HelpController	from "@/components/helps/helpcontroller.vue";
 import DialogManager	from "@/components/dialogs/dialogmanager.vue";
@@ -48,7 +51,7 @@ import LoadingScreen	from "@/components/dialogs/loadingscreen.vue";
 //import Stripe			from "@/components/cart/add2cartstripe.vue";
 import Topbar			from "@/components/topbar/Topbar.vue";
 
-import {mapState, mapActions} from 'vuex'
+import {mapState, mapActions, mapMutations} from 'vuex'
 
 export default {
 	name: 'App',
@@ -69,6 +72,7 @@ export default {
 	},
 	methods: {
 		...mapActions(['updateReady', 'updateDesignProducts','updateDesignData']),
+		...mapMutations(['setCurrentDisplay', 'setDesignProducts', 'setLoadingScreen']),
 		reloadPage() {
 			window.location.reload();
 		},
@@ -101,11 +105,13 @@ export default {
   },
 
 	beforeCreate:function() {
-		this.$store.state.pickable_colors = jColors; 
-		for (var each in jColors) {
-			var c = jColors[each];
-			this.$store.state.rgbaDictionary[c.color] = c.name;
+		// Copy the colour list and resolve the metallic swatch images (public/images/) once here
+		var colors = JSON.parse(JSON.stringify(jColors));
+		for (var each in colors) {
+			if (colors[each].image)
+				colors[each].image = img(colors[each].image);
 		}
+		this.$store.commit('setPickableColors', colors);
 	},
 
 /*
@@ -117,19 +123,19 @@ export default {
 	beforeMount:  function()  {
     this.products = new Map()
     this.design_data = jDesignData
-    this.$store.state.design_products = 	this.design_data
+    this.setDesignProducts(this.design_data)
 
 		this.processDesignData();
 
     // Products come only from the API. Pages render immediately (components handle
     // missing data and update when it arrives); the loading overlay blocks clicks meanwhile.
-    this.$store.state.loading_screen = true
+    this.setLoadingScreen(true)
 
 
     var endpoint = "/wp-json/boatnames/v1/products?_=" + Date.now(); // cache-buster: SiteGround CDN served stale responses
     this.sendMessage("GET", endpoint,
         function (httpReq){
-          this.$store.state.loading_screen = false
+          this.setLoadingScreen(false)
           var ok = false
           if (httpReq.readyState === 4 && httpReq.status === 200) {
             try {
@@ -164,19 +170,25 @@ export default {
   },
 
 
-	updated(){
-        switch(this.$route.name){
-
-            case 'startpage':
-                this.$store.state.current_display =  "BoatName";
-                break;
-            case 'rego':
-                 this.$store.state.current_display =  "RegoNumber";
-                break;
-            case 'homeport':
-                 this.$store.state.current_display =  "HomePort";
-                break;
-		}
+	watch: {
+		// Vue 3: App no longer re-renders on route changes (the old updated() hook relied on that),
+		// so watch the route to keep current_display in step with the page.
+		'$route.name': {
+			immediate: true,
+			handler(name){
+				switch(name){
+					case 'startpage':
+						this.setCurrentDisplay("BoatName");
+						break;
+					case 'rego':
+						this.setCurrentDisplay("RegoNumber");
+						break;
+					case 'homeport':
+						this.setCurrentDisplay("HomePort");
+						break;
+				}
+			}
+		},
 	},
 
 };

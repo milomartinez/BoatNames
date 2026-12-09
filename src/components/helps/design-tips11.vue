@@ -1,6 +1,6 @@
 <template>
 <v-container>
-    <v-card outlined class="pa-4">
+    <v-card variant="outlined" class="pa-4">
         <v-row align="center" class="mx-3">
             <h1>Home Port</h1>
             <v-spacer></v-spacer>
@@ -9,7 +9,7 @@
         <br/>
         <v-row>
             <v-col >
-                <v-img :src="require('@/assets/images/designtip/DesignTipImage_12.png')" max-width="465px" />
+                <v-img cover :src="$img('designtip/DesignTipImage_12.png')" max-width="465px" />
             </v-col>
         </v-row>
         <v-row>
@@ -21,7 +21,7 @@
         </v-row>
         <v-row>
             <v-col >
-                <v-img :src="require('@/assets/images/designtip/DesignTipImage_13.png')" max-width="152px" />
+                <v-img cover :src="$img('designtip/DesignTipImage_13.png')" max-width="152px" />
             </v-col>
         </v-row>
         <v-row>

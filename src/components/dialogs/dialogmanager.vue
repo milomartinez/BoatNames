@@ -6,12 +6,15 @@
 	</v-dialog>
 </template>
 <script>
-import {mapState} from 'vuex' 
+import {mapState, mapMutations} from 'vuex' 
 
 import Add2CartResponseOk from '@/components/dialogs/add2cartresponseok'
 export default {
 	name:"dialog-manager",
 	components:{Add2CartResponseOk},
+	methods: {
+		...mapMutations(['setAddableFlag', 'clearMsgPopup']),
+	},
 	computed:{
 		...mapState(['msg_popups','addable']),
 		dialog:{
@@ -21,11 +24,11 @@ export default {
 				return    result  
 			},
 			set: function(value) {
-				this.msg_popups.type = null 
+				this.clearMsgPopup()
 				if(value)
 					return;
 				for(var e in this.addable)
-					this.addable[e].popup = false;
+					this.setAddableFlag({ product: e, key: 'popup', value: false });
 			
 			}            
 		}       

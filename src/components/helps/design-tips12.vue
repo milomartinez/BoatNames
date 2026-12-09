@@ -2,7 +2,7 @@
 </script>
 <template>
 <v-container>
-    <v-card outlined class="pa-4">
+    <v-card variant="outlined" class="pa-4">
       <v-row align="center" class="ma-2">
         <h2>Hint 10 — Add Your Home Port</h2>
       </v-row>
@@ -24,7 +24,7 @@
       </v-row>
       <v-row>
         <v-col>
-          <v-img :src="require('@/assets/images/tips/tip12_1.png')" contain  max-width="100%"/>
+          <v-img :src="$img('tips/tip12_1.png')"  max-width="100%"/>
         </v-col>
       </v-row>
       <v-row>

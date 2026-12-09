@@ -1,6 +1,6 @@
 <template>
 <v-container>
-    <v-card outlined class="pa-4"> 
+    <v-card variant="outlined" class="pa-4"> 
         <v-row align="center" class="mx-3">
             <h1>Size & Price - Boat Name</h1>
             <v-spacer></v-spacer>
@@ -16,7 +16,7 @@
         </v-row>
          <v-row>
             <v-col cols="6" align="center" justify="center">
-                 <v-img :src="require('@/assets/images/designtip/DesignTipImage_16.png')" max-width="423px" />
+                 <v-img cover :src="$img('designtip/DesignTipImage_16.png')" max-width="423px" />
             </v-col>
             <v-col cols="6" align="center" justify="center" >
                 <a style="font-size:12px;">
@@ -35,7 +35,7 @@
         </v-row>
         <v-row>
             <v-col align="center">
-                 <v-img :src="require('@/assets/images/designtip/DesignTipImage_17.png')" max-width="244px" />
+                 <v-img cover :src="$img('designtip/DesignTipImage_17.png')" max-width="244px" />
             </v-col>
         </v-row>
         <v-row>

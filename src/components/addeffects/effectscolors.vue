@@ -13,6 +13,7 @@
 
 <script>
 import madvColorPalette from "@/components/gui/colorpalette.vue";
+import {mapState, mapMutations} from 'vuex'
 
 export default {
     name:"EffectsColors",
@@ -22,30 +23,29 @@ export default {
       return {
           disabled_shadow:false,
           disabled_outline:false,
-          color_array :null,
         }
     },
-
+    computed: {
+        ...mapState({ color_array: 'pickable_colors' }),
+    },
     methods: {
+        ...mapMutations(['updateDisplay']),
         
         shadowColorPicked(color) {
             if(color == null)
                 return;
-            this.$store.state.design_displays.BoatName.shadow.color = color;
+            this.updateDisplay({ display: 'BoatName', path: 'shadow.color', value: color });
         },
 
         outlineColorPicked(color) {
             if(color == null)
                 return;
             
-            this.$store.state.design_displays.BoatName.stroke.color = color;
+            this.updateDisplay({ display: 'BoatName', path: 'stroke.color', value: color });
         },
     },
 
 
-    created() {
-        this.color_array = this.$store.state.pickable_colors;
-
-    }
+    
 }
 </Script>

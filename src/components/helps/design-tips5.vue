@@ -1,6 +1,6 @@
 <template>
 <v-container>
-    <v-card outlined class="pa-4"> 
+    <v-card variant="outlined" class="pa-4"> 
         <v-row align="center" class="mx-3">
             <h1>Outline Type</h1>
             <v-spacer></v-spacer>
@@ -8,7 +8,7 @@
         </v-row>
         <v-row>
             <v-col align="center">
-                 <v-img :src="require('@/assets/images/designtip/DesignTipImage_8.png')" max-width="131px" />
+                 <v-img cover :src="$img('designtip/DesignTipImage_8.png')" max-width="131px" />
             </v-col>
         </v-row>
          <v-row>

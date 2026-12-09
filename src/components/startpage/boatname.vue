@@ -5,8 +5,8 @@
         placeholder="Your Boat Name"
         label="Your Boat Name"
         v-model="input_boatname"
-        @input="onChange(input_boatname)"
-        outlined  >        
+        @update:model-value="onChange(input_boatname)"
+        variant="outlined"  >        
       </v-text-field>      
     </v-col>
 
@@ -14,7 +14,7 @@
 </template>
 <script>
 
-import {mapState} from 'vuex' 
+import {mapState, mapMutations} from 'vuex' 
 
 export default {
 	name:"BoatName",
@@ -29,21 +29,22 @@ export default {
 	},
 	
 	methods: {
+		...mapMutations(['setCurrentDisplay', 'updateDisplay', 'setAddableFlag']),
 		onChange (){
 	
-			this.$store.state.current_display =  "BoatName";
-			this.addable.names.bt_visible = true;
+			this.setCurrentDisplay("BoatName");
+			this.setAddableFlag({ product: 'names', key: 'bt_visible', value: true });
 			console.log("(this.input_boatname.:"+this.input_boatname);
 			if(this.input_boatname.length == 0) {
 					
 				this.input_boatname = null;
-				this.addable.names.bt_visible = false;
-				this.design_displays.BoatName.text = "Your Boat Name";
+				this.setAddableFlag({ product: 'names', key: 'bt_visible', value: false });
+				this.updateDisplay({ display: 'BoatName', path: 'text', value: "Your Boat Name" });
 					
 			}
 			else {
 					console.log("1");
-				this.design_displays.BoatName.text = this.input_boatname;
+				this.updateDisplay({ display: 'BoatName', path: 'text', value: this.input_boatname });
 					console.log("2");
 			}
 		}		

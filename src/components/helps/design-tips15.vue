@@ -1,6 +1,6 @@
 <template>
 <v-container>
-    <v-card outlined class="pa-4"> 
+    <v-card variant="outlined" class="pa-4"> 
         <v-row align="center" class="mx-3">
             <h1>Size & Price - Rego Numbers</h1>
             <v-spacer></v-spacer>
@@ -16,7 +16,7 @@
         </v-row>         
          <v-row>
             <v-col  align="center" justify="center">
-                 <v-img :src="require('@/assets/images/designtip/DesignTipImage_18.png')" max-width="430px" />
+                 <v-img cover :src="$img('designtip/DesignTipImage_18.png')" max-width="430px" />
             </v-col>
         </v-row>
         <v-row>
@@ -28,7 +28,7 @@
         </v-row> 
         <v-row>
             <v-col align="center">
-                 <v-img :src="require('@/assets/images/designtip/DesignTipImage_17.png')" max-width="244px" />
+                 <v-img cover :src="$img('designtip/DesignTipImage_17.png')" max-width="244px" />
             </v-col>
         </v-row>  
         <v-row>
